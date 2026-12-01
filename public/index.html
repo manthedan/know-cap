@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Know CAP — Systems design that actually runs</title>
+  <script>
+    // Apply the persisted theme (or the OS preference on first load) before first paint.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("know_cap_theme"); } catch (e) {}
+      if (t !== "dark" && t !== "light") t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1c1a'/%3E%3Ccircle cx='18' cy='32' r='7' fill='%236fcf9b'/%3E%3Cpath d='M26 32h14m0 0l-6-6m6 6l-6 6' stroke='%23e6b17e' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='44' y='22' width='12' height='20' rx='3' fill='%23e6b17e'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-dot" title="Live Node.js + SQLite runtime is running"></span>
+          <span class="brand-name">Know <span class="brand-cap">CAP</span></span>
+        </div>
+        <button type="button" class="level-picker-btn" id="btn-open-levels" title="Open the Basis Map: all 12 vectors + sandbox">
+          <span class="level-code" id="hud-level-code">B01</span>
+          <span class="level-title" id="hud-level-title">Loading…</span>
+          <span class="level-stars" id="hud-level-stars"></span>
+          <span class="chevron" aria-hidden="true">▾</span>
+        </button>
+      </div>
+
+      <div class="topbar-center">
+        <button type="button" class="mastery-pill" id="hud-mastery" title="Open the Basis Map">
+          <span class="mastery-ico" id="hud-rank-ico"></span>
+          <span class="mastery-text">
+            <span class="mastery-rank" id="hud-rank">Whiteboard Rookie</span>
+            <span class="mastery-bar" aria-hidden="true"><span id="hud-rank-bar"></span></span>
+          </span>
+          <span class="mastery-stat"><strong id="hud-xp-val">0 XP</strong><span id="hud-stars-total">0/36 ★</span></span>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-load-starter" title="Reset this level to its naive baseline (undoable)">Reset</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-load-blank" aria-pressed="false" title="Closed-Book Mode: start this vector on an empty whiteboard with a 15:00 drill timer (undo with ⌘Z)">Blank<span class="blank-clock hidden" id="blank-clock" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-load-solution" title="Load the reference architecture (undo with ⌘Z to get your design back)">Reference</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-faults" title="Clear every injected fault" disabled>Heal all<span class="count-badge hidden" id="fault-badge">0</span></button>
+        <span class="topbar-sep" aria-hidden="true"></span>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-run-challenges">Run challenges <kbd>⌘↵</kbd></button>
+        <button type="button" class="btn btn-icon btn-sm" id="btn-sound" aria-pressed="false" aria-label="Toggle sound" title="Sound off"></button>
+        <button type="button" class="btn btn-icon btn-sm" id="btn-shortcuts" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
+        <button type="button" class="btn btn-icon btn-sm" id="btn-theme" title="Toggle dark / light theme" aria-label="Toggle theme"></button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="stage-pane">
+        <div class="canvas-wrap" id="canvas-wrap">
+          <svg id="canvas-svg" class="canvas-svg" tabindex="0" role="application" aria-label="Interactive executable architecture whiteboard">
+            <defs>
+              <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <circle cx="1.5" cy="1.5" r="1.1" class="grid-dot"></circle>
+              </pattern>
+              <pattern id="hatch-crash" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="9" height="9" class="hatch-bg"></rect>
+                <line x1="0" y1="0" x2="0" y2="9" class="hatch-line"></line>
+              </pattern>
+              <marker id="arrow-normal" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 1.4 L 10 5 L 0 8.6 z" class="arrow-fill"></path></marker>
+              <marker id="arrow-selected" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 1.4 L 10 5 L 0 8.6 z" class="arrow-fill-sel"></path></marker>
+              <marker id="arrow-active" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M 0 1.4 L 10 5 L 0 8.6 z" class="arrow-fill-active"></path></marker>
+              <marker id="arrow-broken" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M 0 1.4 L 10 5 L 0 8.6 z" class="arrow-fill-broken"></path></marker>
+              <marker id="arrow-ok" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M 0 1.4 L 10 5 L 0 8.6 z" class="arrow-fill-ok"></path></marker>
+              <filter id="sketch-filter" x="-5%" y="-5%" width="110%" height="110%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" result="noise" />
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.7" xChannelSelector="R" yChannelSelector="G" />
+              </filter>
+            </defs>
+            <g id="viewport-group">
+              <rect x="-6000" y="-6000" width="13000" height="13000" fill="url(#dot-grid)" class="canvas-bg" id="canvas-bg"></rect>
+              <!-- Zone frames sit BEHIND wires and cards: they are boundaries, not components. -->
+              <g id="frames-layer"></g>
+              <g id="edges-layer"></g>
+              <g id="nodes-layer"></g>
+              <!-- Labels live ABOVE nodes so a pill can never be clipped behind a card. -->
+              <g id="edge-labels-layer"></g>
+              <!-- Whiteboard ink + text notes (never sent to the runtime). -->
+              <g id="annot-layer"></g>
+              <g id="overlay-layer"></g>
+              <g id="packets-layer"></g>
+              <g id="fx-layer"></g>
+            </g>
+          </svg>
+
+          <!-- Left floating component rail -->
+          <nav class="comp-rail" aria-label="Add live components (click to add, or drag onto the canvas)">
+            <div class="rail-list" id="node-palette"></div>
+            <span class="rail-sep" aria-hidden="true"></span>
+            <button type="button" class="rail-btn rail-backpack" id="btn-backpack" aria-haspopup="dialog" aria-expanded="false" aria-controls="backpack-pop" title="Backpack — reusable Basis Vector pattern stamps">
+              <span class="type-tile"><span data-ico="backpack"></span></span><span class="rail-label">Backpack</span></button>
+          </nav>
+
+          <!-- Backpack: reusable architecture pattern stamps -->
+          <div class="backpack-pop hidden" id="backpack-pop" role="dialog" aria-label="Backpack: Basis Vector pattern stamps"></div>
+
+          <!-- Stage top bar: tool pill (centre) + zoom cluster (right) share one flex row, so they can never overlap -->
+          <div class="stage-top">
+          <span class="stage-top-pad" aria-hidden="true"></span>
+          <div class="canvas-pill" role="toolbar" aria-label="Canvas tools">
+            <button type="button" class="pill-btn tool-btn active" data-tool="select" aria-pressed="true" aria-label="Select" title="Select — 1 or V · ⇧+click multi-select · drag empty canvas for a marquee"><span data-ico="select"></span><span class="tool-name">Select</span><sub class="tool-key">1</sub></button>
+            <button type="button" class="pill-btn tool-btn" data-tool="hand" aria-pressed="false" aria-label="Hand (pan)" title="Hand / pan — H · or hold Space + drag, middle-mouse drag, two-finger scroll"><span data-ico="hand"></span><span class="tool-name">Hand</span><sub class="tool-key">H</sub></button>
+            <button type="button" class="pill-btn tool-btn" data-tool="connect" aria-pressed="false" aria-label="Arrow (wire)" title="Arrow / wire — A or 5 · drag from one component to another"><span data-ico="wire"></span><span class="tool-name">Arrow</span><sub class="tool-key">5</sub></button>
+            <button type="button" class="pill-btn tool-btn" data-tool="frame" aria-pressed="false" aria-label="Zone frame" title="Zone frame — F or R · drag a labelled boundary (VPC, US-East, Read Path)"><span data-ico="frame"></span><span class="tool-name">Frame</span><sub class="tool-key">F</sub></button>
+            <button type="button" class="pill-btn tool-btn" data-tool="text" aria-pressed="false" aria-label="Text note" title="Text note — T or 8 · or double-click empty canvas"><span data-ico="text"></span><span class="tool-name">Text</span><sub class="tool-key">8</sub></button>
+            <button type="button" class="pill-btn tool-btn" data-tool="pen" aria-pressed="false" aria-label="Freehand pen" title="Freehand pen — P or 7 · circle a bottleneck"><span data-ico="pen"></span><span class="tool-name">Pen</span><sub class="tool-key">7</sub></button>
+            <span class="pill-sep" aria-hidden="true"></span>
+            <button type="button" class="pill-btn pill-icon" id="btn-undo" title="Undo (⌘Z)" aria-label="Undo" disabled><span data-ico="undo"></span></button>
+            <button type="button" class="pill-btn pill-icon" id="btn-redo" title="Redo (⇧⌘Z)" aria-label="Redo" disabled><span data-ico="redo"></span></button>
+            <span class="pill-sep" aria-hidden="true"></span>
+            <button type="button" class="pill-btn pill-icon" id="btn-sketch-toggle" title="Toggle hand-drawn sketch style" aria-label="Sketch style" aria-pressed="false"><span data-ico="sketch"></span></button>
+            <div class="export-wrap">
+              <button type="button" class="pill-btn" id="btn-export" title="Export this board" aria-haspopup="menu" aria-expanded="false"><span data-ico="download"></span><span class="pill-label">Export</span><span class="chevron" aria-hidden="true">▾</span></button>
+              <div class="export-menu hidden" id="export-menu" role="menu" aria-label="Export">
+                <button type="button" role="menuitem" id="btn-export-excalidraw"><span data-ico="download"></span><span><strong>Export .excalidraw</strong><em>Open and keep editing in Excalidraw</em></span></button>
+                <button type="button" role="menuitem" id="btn-export-png"><span data-ico="image"></span><span><strong>Export PNG (2×)</strong><em>Crisp snapshot with the current theme</em></span></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top-right zoom cluster -->
+          <div class="zoom-cluster" role="group" aria-label="Zoom">
+            <button type="button" class="pill-btn pill-icon" id="btn-zoom-out" title="Zoom out (⌘−)" aria-label="Zoom out">−</button>
+            <button type="button" class="pill-btn zoom-val" id="btn-zoom-reset" title="Reset to 100% (⌘0)">100%</button>
+            <button type="button" class="pill-btn pill-icon" id="btn-zoom-in" title="Zoom in (⌘+)" aria-label="Zoom in">+</button>
+            <span class="pill-sep" aria-hidden="true"></span>
+            <button type="button" class="pill-btn" id="btn-zoom-fit" title="Zoom to fit everything (⇧1)">Fit<kbd>⇧1</kbd></button>
+          </div>
+          </div>
+
+          <!-- Challenge Replay banner: the trace on screen came from the evaluator's isolated sandbox -->
+          <div class="replay-banner hidden" id="replay-banner" role="status">
+            <span class="replay-dot" aria-hidden="true"></span>
+            <span class="replay-text"><strong>Challenge Replay</strong> · <span id="replay-banner-title"></span> <em>(isolated run)</em></span>
+            <button type="button" class="replay-close" id="btn-replay-dismiss" aria-label="Dismiss replay" title="Dismiss replay">✕</button>
+          </div>
+
+          <!-- Tool hint banner (arrow / hand / frame / text / pen) -->
+          <div class="connect-banner hidden" id="connect-banner">
+            <span id="connect-banner-text">Click a source component, then the target.</span>
+            <button type="button" class="btn btn-quiet btn-xs" id="btn-cancel-connect">Done <kbd>Esc</kbd></button>
+          </div>
+
+          <!-- Empty-board watermark (shown by the canvas while there are no components) -->
+          <div class="canvas-empty" aria-hidden="true">Empty whiteboard · Drag your first component from the left rail</div>
+
+          <!-- Contextual node action bar -->
+          <div class="node-bar hidden" id="node-bar" role="toolbar" aria-label="Selected component actions">
+            <button type="button" data-node-action="wire" title="Wire from this component (A)"><span data-ico="wire"></span>Wire</button>
+            <button type="button" data-node-action="crash" title="Crash / revive this component"><span data-ico="crash"></span>Crash</button>
+            <button type="button" data-node-action="slow" title="Toggle +400ms latency"><span data-ico="slow"></span>Slow</button>
+            <span class="pill-sep" aria-hidden="true"></span>
+            <button type="button" data-node-action="duplicate" title="Duplicate with its wires (⌘D)"><span data-ico="duplicate"></span>Duplicate<kbd>⌘D</kbd></button>
+            <button type="button" data-node-action="delete" class="is-danger" title="Delete (⌫)"><span data-ico="trash"></span>Delete<kbd>⌫</kbd></button>
+          </div>
+
+          <!-- Spotlight callout card (failing challenge / hop stepping) -->
+          <div class="callout hidden" id="callout" role="status">
+            <button type="button" class="callout-close" id="btn-callout-close" aria-label="Dismiss">×</button>
+            <strong data-callout-title></strong>
+            <span data-callout-text></span>
+          </div>
+
+          <!-- Bottom Live Request Dock -->
+          <div class="live-dock" id="live-dock">
+            <span class="live-tag"><span class="live-dot"></span>Live</span>
+            <div class="dock-presets" id="quick-presets"></div>
+            <button type="button" class="btn btn-solid btn-sm" id="btn-quick-send" data-send-btn>Send<kbd>S</kbd></button>
+            <button type="button" class="btn btn-quiet btn-sm" id="btn-quick-burst" data-send-btn title="Fire 6 rapid requests (B)">Burst ×6<kbd>B</kbd></button>
+          </div>
+
+          <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+          <div class="toast" id="toast" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <aside class="studio-drawer">
+        <nav class="drawer-tabs" role="tablist">
+          <button type="button" class="drawer-tab active" data-tab="mission" role="tab" title="Mission (Alt+1)">Mission<span class="tab-badge" id="tab-badge-mission">0/4</span></button>
+          <button type="button" class="drawer-tab" data-tab="inspector" role="tab" title="Inspect (Alt+2)">Inspect<span class="tab-badge hidden" id="tab-badge-inspector"></span></button>
+          <button type="button" class="drawer-tab" data-tab="trace" role="tab" title="Trace (Alt+3)">Trace<span class="tab-badge hidden" id="tab-badge-trace"></span></button>
+          <button type="button" class="drawer-tab" data-tab="app" role="tab" title="Live Sample App (Alt+4)">App</button>
+        </nav>
+        <div class="drawer-body">
+          <div class="tab-pane active" id="pane-mission" role="tabpanel"></div>
+          <div class="tab-pane" id="pane-inspector" role="tabpanel"></div>
+          <div class="tab-pane" id="pane-trace" role="tabpanel"></div>
+          <div class="tab-pane" id="pane-app" role="tabpanel"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Basis Map modal -->
+  <div class="modal-scrim hidden" id="levels-modal" role="dialog" aria-modal="true" aria-label="Basis Map">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="kicker">Basis Map</span>
+          <h2>12 orthogonal vectors of system design</h2>
+        </div>
+        <button type="button" class="btn btn-quiet btn-sm" data-close-modal>Close <kbd>Esc</kbd></button>
+      </div>
+      <div class="rank-panel" id="rank-panel"></div>
+      <div class="levels-grid" id="levels-grid"></div>
+    </div>
+  </div>
+
+  <!-- Keyboard shortcuts modal -->
+  <div class="modal-scrim hidden" id="shortcuts-modal" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+    <div class="modal-card modal-shortcuts">
+      <div class="modal-head">
+        <div><span class="kicker">Reference</span><h2>Keyboard shortcuts</h2></div>
+        <button type="button" class="btn btn-quiet btn-sm" data-close-modal>Close <kbd>Esc</kbd></button>
+      </div>
+      <div class="shortcut-grid" id="shortcut-grid"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
