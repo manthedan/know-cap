@@ -1,7 +1,7 @@
 /**
  * KNOW CAP · ON-CALL — game content.
  *
- * Every service on the rotation is one of the 12 Basis Vector levels. The game never fakes an
+ * Every service on the rotation is one of the 12 core pattern levels. The game never fakes an
  * outcome: an INCIDENT is a scripted attack run against a fresh clone of the player's current
  * architecture on the real engine (real routing, real node:sqlite), and a PATCH card is a real
  * mutation of that architecture graph. `tests/game.test.js` proves every counter listed here.

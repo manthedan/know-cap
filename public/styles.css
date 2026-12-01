@@ -1427,7 +1427,7 @@ button.pipe-step.is-on:hover { border-color: var(--accent); }
 .level-card-inv span { font-size: 9px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent); margin-right: 5px; }
 .level-card-saved { font-size: 10.5px; color: var(--ink-3); font-weight: 600; }
 .level-card-foot { display: flex; align-items: center; gap: 8px; min-height: 18px; margin-top: auto; }
-/* Uniform Basis Map rows: every card fills its row and reserves two lines for the axis. */
+/* Uniform Pattern Map rows: every card fills its row and reserves two lines for the axis. */
 .level-card { height: 100%; }
 .map-axis { min-height: calc(2 * 1.35em); }
 .status-chip { font-size: 9.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 7px; border-radius: 9px; border: 1px solid var(--line-strong); color: var(--ink-3); white-space: nowrap; }

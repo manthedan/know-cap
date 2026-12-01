@@ -1,7 +1,7 @@
 export const LEVELS_01_06 = [
   {
     id: "07-job-scheduler",
-    code: "B01",
+    code: "P01",
     title: "Job Scheduler & Batch Queue",
     axis: "Async Work & Fair Queuing",
     invariant: "Leases + heartbeats, at-least-once retries + DLQ, multi-tenant fair queues",
@@ -132,7 +132,7 @@ CREATE TABLE dlq_jobs (
 
   {
     id: "08-rate-limiter",
-    code: "B02",
+    code: "P02",
     title: "Distributed Rate Limiter",
     axis: "Admission Control & Traffic Shaping",
     invariant: "Atomic token buckets (Redis Lua), local batch leases, explicit fail-open vs. fail-closed",
@@ -258,7 +258,7 @@ CREATE TABLE dlq_jobs (
 
   {
     id: "10-corpus-search",
-    code: "B03",
+    code: "P03",
     title: "Search Over a Large Corpus",
     axis: "Distributed Search & Retrieval",
     invariant: "Inverted index shards, scatter-gather tail latency defense (hedged requests), async NRT indexing",
@@ -432,7 +432,7 @@ INSERT INTO documents VALUES ('doc_2', 'Consistent Hashing Rings', 'Virtual node
 
   {
     id: "11-chat-delivery",
-    code: "B04",
+    code: "P04",
     title: "Chat & Streaming Delivery",
     axis: "Realtime Push & Gap-Free Sync",
     invariant: "Stateful socket gateways, store-as-truth gap catchup, per-conversation monotonic ordering",
@@ -524,7 +524,7 @@ INSERT INTO documents VALUES ('doc_2', 'Consistent Hashing Rings', 'Virtual node
 
   {
     id: "12-versioned-pastebin",
-    code: "B05",
+    code: "P05",
     title: "Versioned Pastebin & Large-Text Store",
     axis: "Large-Blob Storage & Immutable History",
     invariant: "Inline <=32 KB threshold, upload-first CAS object store, append-only version chain + optimistic CAS",
@@ -657,7 +657,7 @@ CREATE TABLE doc_versions (
 
   {
     id: "13-live-log-streamer",
-    code: "B06",
+    code: "P06",
     title: "Async Runner & Resumable Live Streamer",
     axis: "Decoupled Resumable Live Streaming",
     invariant: "Decoupled worker/socket split, Redis Stream single-cursor Last-Event-ID, active cancel propagation",

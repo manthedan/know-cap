@@ -215,7 +215,7 @@ export function exportToExcalidraw(graph, annotations) {
   };
 }
 
-/** `B01 · Job Scheduler` -> `b01-job-scheduler` */
+/** `P01 · Job Scheduler` -> `p01-job-scheduler` */
 export function exportFileBase(level) {
   const raw = level ? `${level.code || ""} ${level.title || level.id || ""}` : "know-cap";
   return raw.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "know-cap";

@@ -56,7 +56,7 @@ function runShift(opts, bot = null) {
 
 /* ---------------------------------------------------------------- content integrity */
 
-test("rotation covers all 12 basis vectors exactly once", () => {
+test("rotation covers all 12 core patterns exactly once", () => {
   const ids = ROTATION.flatMap((t) => t.levels);
   assert.equal(ids.length, 12);
   assert.deepEqual([...ids].sort(), [...LEVEL_IDS].sort());

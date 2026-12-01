@@ -1,7 +1,7 @@
 export const LEVELS_07_12 = [
   {
     id: "17-distributed-cache-routing",
-    code: "B07",
+    code: "P07",
     title: "Distributed Cache & Affinity Router",
     axis: "Read-Path Cache & Affinity Routing",
     invariant: "Consistent hashing (vnodes + bounded load), singleflight anti-stampede, L1 hot micro-cache",
@@ -100,7 +100,7 @@ INSERT INTO kv_origin VALUES ('hotkey_viral', 'breaking_news_blob', 1, 0);`,
 
   {
     id: "18-contention-reservations",
-    code: "B08",
+    code: "P08",
     title: "High-Contention Reservations & Locks",
     axis: "Hot-Row Contention & Distributed Locks",
     invariant: "Waiting rooms, atomic TTL holds + duplicate-safe confirm, monotonic fencing tokens against paused holders",
@@ -221,7 +221,7 @@ CREATE TABLE holds (
 
   {
     id: "19-metering-metrics-pipeline",
-    code: "B09",
+    code: "P09",
     title: "Usage Metering & Exact Billing Pipeline",
     axis: "High-Write Metering & Exact Billing",
     invariant: "Partitioned ingestion log, deterministic event_id dedup, revisable rollups vs. immutable sealed invoices",
@@ -351,7 +351,7 @@ CREATE TABLE invoice_ledger (
 
   {
     id: "20-multi-tenant-authz",
-    code: "B10",
+    code: "P10",
     title: "Multi-Tenant AuthZ & Instant Revocation",
     axis: "Fine-Grained AuthZ & Instant Revocation",
     invariant: "Zanzibar-lite tuples, synced revision watermarks (Zookies), zero-reindex search ACLs, fail-closed",
@@ -471,7 +471,7 @@ INSERT INTO documents VALUES ('doc:public', 'doc:public', 'Public Engineering Ha
 
   {
     id: "21-durable-workflows",
-    code: "B11",
+    code: "P11",
     title: "Durable Workflows & Side-Effect Safety",
     axis: "Crash-Safe Orchestration & Sagas",
     invariant: "Append-only step history, wf:seq idempotency keys across crash-after-side-effect, Saga compensations",
@@ -604,7 +604,7 @@ CREATE TABLE workflow_history (
 
   {
     id: "22-replicated-kv-store",
-    code: "B12",
+    code: "P12",
     title: "Replicated KV Store & Leader Failover",
     axis: "Replicated Storage & Leader Failover",
     invariant: "Majority quorum writes, term fencing against split-brain leaders, linearizable ReadIndex vs. stale followers",

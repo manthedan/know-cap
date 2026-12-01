@@ -104,7 +104,7 @@ test("HTTP server handles malformed Host headers, non-object JSON bodies, and in
   }
 });
 
-test("B06 total_chunks and B02 evaluator limitPerWindow enforce finite upper bounds", () => {
+test("P06 total_chunks and P02 evaluator limitPerWindow enforce finite upper bounds", () => {
   const b06 = getLevel("13-live-log-streamer");
   const rt6 = new WorkspaceRuntime(b06.solutionGraph, b06.id);
   try {
@@ -126,7 +126,7 @@ test("B06 total_chunks and B02 evaluator limitPerWindow enforce finite upper bou
   assert.equal(report.results.find((r) => r.id === "race").passed, false);
 });
 
-test("B12 quorum does not double-count promoted replica and never exposes uncommitted failed-quorum writes", () => {
+test("P12 quorum does not double-count promoted replica and never exposes uncommitted failed-quorum writes", () => {
   const b12 = getLevel("22-replicated-kv-store");
   const rt = new WorkspaceRuntime(b12.solutionGraph, b12.id);
   try {
@@ -222,8 +222,8 @@ test("Freebuild CRUD enforces exact table matching, method allowlist, composite 
   }
 });
 
-test("B01, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11 simulation invariants hold", () => {
-  // B01: crashed DB returns 503; duplicate job_id without idempotency returns 409 and does NOT enqueue
+test("P01, P02, P03, P04, P05, P06, P07, P08, P09, P10, P11 simulation invariants hold", () => {
+  // P01: crashed DB returns 503; duplicate job_id without idempotency returns 409 and does NOT enqueue
   {
     const b01 = getLevel("07-job-scheduler");
     const rt = new WorkspaceRuntime(b01.starterGraph, b01.id);
@@ -244,7 +244,7 @@ test("B01, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11 simulation invariant
     }
   }
 
-  // B02: quota refills after windowMs & batch lease handles cost > 4 & rejects invalid cost
+  // P02: quota refills after windowMs & batch lease handles cost > 4 & rejects invalid cost
   {
     const b02 = getLevel("08-rate-limiter");
     const rt = new WorkspaceRuntime(b02.solutionGraph, b02.id);
@@ -266,7 +266,7 @@ test("B01, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11 simulation invariant
     }
   }
 
-  // B03: updating a document removes obsolete postings
+  // P03: updating a document removes obsolete postings
   {
     const b03 = getLevel("10-corpus-search");
     const rt = new WorkspaceRuntime(b03.solutionGraph, b03.id);
@@ -285,7 +285,7 @@ test("B01, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11 simulation invariant
     }
   }
 
-  // B04: failed SQLite persist returns error before fanout & crashed DB returns 503
+  // P04: failed SQLite persist returns error before fanout & crashed DB returns 503
   {
     const b04 = getLevel("11-chat-delivery");
     const rt = new WorkspaceRuntime(b04.solutionGraph, b04.id);
@@ -301,7 +301,7 @@ test("B01, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11 simulation invariant
     }
   }
 
-  // B05: crashed S3 returns 503 on GET for blob doc, and failed doc_versions insert rolls back docs head
+  // P05: crashed S3 returns 503 on GET for blob doc, and failed doc_versions insert rolls back docs head
   {
     const b05 = getLevel("12-versioned-pastebin");
     const rt = new WorkspaceRuntime(b05.solutionGraph, b05.id);
@@ -325,7 +325,7 @@ test("B01, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11 simulation invariant
     }
   }
 
-  // B06: repeated run_id is idempotent (no duplicate stream chunks) & cannot cancel SUCCEEDED run & crashed stream is gated
+  // P06: repeated run_id is idempotent (no duplicate stream chunks) & cannot cancel SUCCEEDED run & crashed stream is gated
   {
     const b06 = getLevel("13-live-log-streamer");
     const rt = new WorkspaceRuntime(b06.solutionGraph, b06.id);
@@ -350,7 +350,7 @@ test("B01, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11 simulation invariant
     }
   }
 
-  // B07: removing all L2 shards fails shard_death even if L1 exists
+  // P07: removing all L2 shards fails shard_death even if L1 exists
   {
     const b07 = getLevel("17-distributed-cache-routing");
     const noL2 = structuredClone(b07.solutionGraph);
@@ -361,7 +361,7 @@ test("B01, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11 simulation invariant
     assert.equal(rep.results.find((r) => r.id === "shard_death").passed, false);
   }
 
-  // B08: superseded hold A cannot confirm even when omitting X-Fencing-Token header
+  // P08: superseded hold A cannot confirm even when omitting X-Fencing-Token header
   {
     const b08 = getLevel("18-contention-reservations");
     const rt = new WorkspaceRuntime(b08.solutionGraph, b08.id);
@@ -380,7 +380,7 @@ test("B01, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11 simulation invariant
     }
   }
 
-  // B09: resealing preserves sealed invoice total and adjustment_cents
+  // P09: resealing preserves sealed invoice total and adjustment_cents
   {
     const b09 = getLevel("19-metering-metrics-pipeline");
     const rt = new WorkspaceRuntime(b09.solutionGraph, b09.id);
@@ -397,7 +397,7 @@ test("B01, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11 simulation invariant
     }
   }
 
-  // B10: recreating/wiping AuthZ DB invalidates cached allow decisions
+  // P10: recreating/wiping AuthZ DB invalidates cached allow decisions
   {
     const b10 = getLevel("20-multi-tenant-authz");
     const rt = new WorkspaceRuntime(b10.solutionGraph, b10.id);
@@ -414,7 +414,7 @@ test("B01, B02, B03, B04, B05, B06, B07, B08, B09, B10, B11 simulation invariant
     }
   }
 
-  // B11: crashed external worker returns 503 (not COMPLETED), and Saga executes real external refund_card
+  // P11: crashed external worker returns 503 (not COMPLETED), and Saga executes real external refund_card
   {
     const b11 = getLevel("21-durable-workflows");
     const rt = new WorkspaceRuntime(b11.solutionGraph, b11.id);

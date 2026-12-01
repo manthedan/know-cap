@@ -1,8 +1,10 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<p align="center">
+  <img src="assets/icon.svg" width="80" height="80" alt="Know CAP: On-Call icon">
+</p>
 
-# Know CAP · On-Call
+<h1 align="center">Know CAP · On-Call</h1>
 
-*Systems design that actually runs — and then pages you at 3 AM.*
+<p align="center"><em>Systems design that actually runs — and then pages you at 3 AM.</em></p>
 
 **An on-call survival game for distributed systems.** You inherit a naive architecture that is live and
 serving real traffic. Chaos is scheduled. Ship the right pattern, on the right component, before it lands.
@@ -57,13 +59,13 @@ every incident — what went wrong and exactly which patterns hold it.
 
 `Space` pause (you can still read and deploy) · `1`–`9` arm a patch · `R` roll back · `,` `.` speed · `M` mute · `Esc` cancel
 
-## The rotation — all 12 Basis Vectors
+## The rotation — all 12 Core Patterns
 
 | Week | Services |
 | --- | --- |
-| **1 · Shadowing** | `B01` Job Scheduler · `B02` Rate Limiter · `B04` Chat Delivery · `B05` Versioned Pastebin |
-| **2 · Primary** | `B03` Corpus Search · `B06` Live Log Streamer · `B07` Distributed Cache · `B09` Metering & Billing |
-| **3 · Staff rotation** | `B08` Contention & Reservations · `B10` Multi-Tenant AuthZ · `B11` Durable Workflows · `B12` Replicated KV |
+| **1 · Shadowing** | `P01` Job Scheduler · `P02` Rate Limiter · `P04` Chat Delivery · `P05` Versioned Pastebin |
+| **2 · Primary** | `P03` Corpus Search · `P06` Live Log Streamer · `P07` Distributed Cache · `P09` Metering & Billing |
+| **3 · Staff rotation** | `P08` Contention & Reservations · `P10` Multi-Tenant AuthZ · `P11` Durable Workflows · `P12` Replicated KV |
 
 34 incidents, 42 patterns, 8 bad ideas. Three difficulties: **Shadow** (long warnings, drop targets light
 up, free runbooks), **Primary**, and **Staff** (terse pages, fast chaos).
@@ -77,7 +79,7 @@ draft (*Canary Pipeline*, *Blameless Culture*, *Chaos Monkey Contract*…) after
 
 ```
 server/engine/        the live toy runtime (unchanged soul): routing, node:sqlite, caches, queues, tracer
-server/levels/        the 12 Basis Vector architectures (naive + reference)
+server/levels/        the 12 core pattern architectures (naive + reference)
 server/game/
   content.js          patch cards, incidents, decoys, perks, ambient traffic for every service
   incidents.js        runs an incident against a fresh clone of the player's graph (never throws)

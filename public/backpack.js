@@ -1,6 +1,6 @@
-// Basis Vector Backpack: six reusable, pre-wired architecture pattern stamps.
+// Pattern Backpack: six reusable, pre-wired architecture pattern stamps.
 //
-// A stamp is the load-bearing sub-architecture of one Basis Vector (the part that makes its chaos
+// A stamp is the load-bearing sub-architecture of one core pattern (the part that makes its chaos
 // challenges pass), small enough to compose: `LLM Chat API = Rate Limiter + Cache + Resumable
 // Stream`. The data + unlock rules are pure (shared with the tests); only `renderBackpack` touches the DOM.
 import { esc } from "./util.js";
@@ -14,14 +14,14 @@ const KV_SCHEMA = `CREATE TABLE kv_data (
 );`;
 
 /**
- * `nodes[].ref` names the node of the vector's reference design a part mirrors: when the level list
- * is available its schema / seed are overlaid, so a stamped database runs the vector's real tables.
- * Listed in ascending vector order.
+ * `nodes[].ref` names the node of the pattern's reference design a part mirrors: when the level list
+ * is available its schema / seed are overlaid, so a stamped database runs the pattern's real tables.
+ * Listed in ascending pattern order.
  */
 export const STAMPS = [
   {
-    id: "b01-fair-queue-workers",
-    code: "B01",
+    id: "p01-fair-queue-workers",
+    code: "P01",
     levelId: "07-job-scheduler",
     title: "Fair Queue + 2 Workers",
     parts: "Fair tenant queue + 2 heartbeat workers",
@@ -36,8 +36,8 @@ export const STAMPS = [
     ],
   },
   {
-    id: "b02-atomic-rate-limiter",
-    code: "B02",
+    id: "p02-atomic-rate-limiter",
+    code: "P02",
     levelId: "08-rate-limiter",
     title: "Atomic Rate Limiter",
     parts: "Gateway · atomic Lua + Redis Lua cache",
@@ -48,8 +48,8 @@ export const STAMPS = [
     edges: [{ from: "gw", to: "lua", label: "EVALSHA Lua" }],
   },
   {
-    id: "b05-cas-blob-offload",
-    code: "B05",
+    id: "p05-cas-blob-offload",
+    code: "P05",
     levelId: "12-versioned-pastebin",
     title: "CAS Blob Offload",
     parts: "Docs API · 32KB threshold + SHA-256 store",
@@ -60,8 +60,8 @@ export const STAMPS = [
     edges: [{ from: "api", to: "s3", label: "Offload >32KB" }],
   },
   {
-    id: "b06-resumable-stream",
-    code: "B06",
+    id: "p06-resumable-stream",
+    code: "P06",
     levelId: "13-live-log-streamer",
     title: "Resumable Stream",
     parts: "Redis Stream + cancel-aware build worker",
@@ -72,8 +72,8 @@ export const STAMPS = [
     edges: [{ from: "w", to: "stream", label: "XADD logs" }],
   },
   {
-    id: "b07-singleflight-l1",
-    code: "B07",
+    id: "p07-singleflight-l1",
+    code: "P07",
     levelId: "17-distributed-cache-routing",
     title: "Singleflight + L1 Shield",
     parts: "Cache proxy + L1 micro-cache + L2 shard",
@@ -88,8 +88,8 @@ export const STAMPS = [
     ],
   },
   {
-    id: "b12-quorum-replicated-db",
-    code: "B12",
+    id: "p12-quorum-replicated-db",
+    code: "P12",
     levelId: "22-replicated-kv-store",
     title: "Quorum Replicated DB",
     parts: "Primary SQLite + 2 sync quorum replicas",
@@ -105,20 +105,20 @@ export const STAMPS = [
   },
 ];
 
-const isBasisLevel = (level) => Boolean(level?.code?.startsWith("B"));
+const isPatternLevel = (level) => Boolean(level?.code?.startsWith("P"));
 
 /**
  * Freebuild Sandbox: every stamp is unlocked for composing full systems.
- * Basis Vector levels: a stamp unlocks once its own vector is mastered (3★).
+ * Pattern levels: a stamp unlocks once its own pattern is mastered (3★).
  */
 export function stampUnlocked(stamp, level, progress = {}) {
-  if (!isBasisLevel(level)) return true;
+  if (!isPatternLevel(level)) return true;
   return Number(progress?.[stamp.levelId]?.stars || 0) >= 3;
 }
 
 export const stampLockHint = (stamp) => `Master ${stamp.code} (3★) to unlock — or try in Sandbox`;
 
-/** A stamp with each part's schema / seed taken from its vector's reference design (when `levels` has it). */
+/** A stamp with each part's schema / seed taken from its pattern's reference design (when `levels` has it). */
 export function resolveStamp(stamp, levels = []) {
   const ref = levels.find((l) => l.id === stamp.levelId)?.solutionGraph;
   return {
@@ -136,7 +136,7 @@ export function resolveStamp(stamp, levels = []) {
 
 /** Paint the popover card. `onStamp(stamp)` for an unlocked row, `onLocked(stamp)` for a locked one. */
 export function renderBackpack({ container, level, progress, onStamp, onLocked }) {
-  const sandbox = !isBasisLevel(level);
+  const sandbox = !isPatternLevel(level);
   const open = STAMPS.filter((s) => stampUnlocked(s, level, progress)).length;
   container.innerHTML = `
     <div class="backpack-head">
@@ -152,7 +152,7 @@ export function renderBackpack({ container, level, progress, onStamp, onLocked }
         <span class="stamp-end">${unlocked ? `<span class="stamp-dots" aria-hidden="true">${dots}</span>` : icon("lock", 13)}</span>
       </button></li>`;
     }).join("")}</ul>
-    <p class="backpack-foot">${sandbox ? "Compose full systems: Messages API = Rate Limiter + Cache + Resumable Stream." : "A stamp drops pre-wired onto a clear area. Earn 3★ on a vector to carry its pattern."}</p>`;
+    <p class="backpack-foot">${sandbox ? "Compose full systems: Messages API = Rate Limiter + Cache + Resumable Stream." : "A stamp drops pre-wired onto a clear area. Earn 3★ on a pattern to carry its stamp."}</p>`;
   container.querySelectorAll("[data-stamp]").forEach((btn) =>
     btn.addEventListener("click", () => {
       const stamp = STAMPS.find((s) => s.id === btn.getAttribute("data-stamp"));

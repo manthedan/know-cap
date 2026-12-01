@@ -74,7 +74,7 @@ test("Copy cURL pins the request to the tab's workspace, and the server honours 
   const base = `http://127.0.0.1:${server.address().port}`;
   const post = (path, body, ws) => fetch(`${base}${path}`, { method: "POST", headers: { "Content-Type": "application/json", ...(ws ? { "X-Workspace-Id": ws } : {}) }, body: JSON.stringify(body) }).then((r) => r.json());
   try {
-    const sandbox = ALL_LEVELS.find((l) => !l.code.startsWith("B"));
+    const sandbox = ALL_LEVELS.find((l) => !l.code.startsWith("P"));
     const req = sandbox.sampleRequests.find((r) => r.method === "POST") || sandbox.sampleRequests[0];
     await post("/api/workspace/load", { levelId: sandbox.id }, "ws_tab1");
     await post("/api/workspace/load", { levelId: sandbox.id }, "ws_tab2"); // tab 2 is now the most recently active
@@ -119,7 +119,7 @@ test("failure spotlight keeps the causal path readable and the upstream hop cris
 });
 
 test("pipeline arrows travel with the step that follows them", () => {
-  const g = levelByCode("B01").starterGraph;
+  const g = levelByCode("P01").starterGraph;
   const html = pipelineHtml(g.nodes.find((n) => n.id === "api"), g);
   const items = html.match(/<li>[\s\S]*?<\/li>/g);
   assert.equal(items.length, 3);
@@ -172,8 +172,8 @@ test("Mission: one Reference Preview notice, single-line contract header, opt-in
   assert.match(css, /\.canvas-wrap\.is-empty \.canvas-empty \{ display: block; \}/);
 });
 
-test("Backpack stamps are listed in ascending vector order", () => {
+test("Backpack stamps are listed in ascending pattern order", () => {
   const codes = STAMPS.map((s) => s.code);
-  assert.deepEqual(codes, ["B01", "B02", "B05", "B06", "B07", "B12"]);
+  assert.deepEqual(codes, ["P01", "P02", "P05", "P06", "P07", "P12"]);
   assert.deepEqual(codes, [...codes].sort());
 });

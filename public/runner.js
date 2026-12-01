@@ -31,7 +31,7 @@ export function loopProgress(loop = {}) {
 
 function drillPillHtml(drill) {
   const done = drill.remaining <= 0;
-  return `<div class="drill-pill ${drill.running ? "is-running" : ""} ${done ? "is-done" : ""}" data-drill-pill role="timer" aria-label="15-minute closed-book drill timer" title="Classic closed-book drill: design the whole vector from memory in 15 minutes">
+  return `<div class="drill-pill ${drill.running ? "is-running" : ""} ${done ? "is-done" : ""}" data-drill-pill role="timer" aria-label="15-minute closed-book drill timer" title="Classic closed-book drill: design the whole pattern from memory in 15 minutes">
     <span class="drill-dot" aria-hidden="true"></span>
     <span class="drill-time" data-drill-time>${formatClock(drill.remaining)}</span>
     <button type="button" data-drill="toggle" aria-label="${drill.running ? "Pause the drill timer" : "Start the drill timer"}" title="${drill.running ? "Pause" : "Start"}" ${done ? "disabled" : ""}>${icon(drill.running ? "pause" : "play", 11)}</button>
@@ -156,13 +156,13 @@ export function renderMissionPane(ctx) {
         <span><strong>Reference Preview · ${evaluation.passedCount}/${evaluation.totalCount} passed</strong>
           <span class="score-sub">No ★ or XP for the loaded reference. Study why it works, then Reset and build it yourself (⌘Z returns to your design).</span></span>
         <button type="button" class="btn btn-quiet btn-xs" data-reset-level>Reset</button></div>`;
-    } else if (evaluation.allPassed && level.code.startsWith("B")) {
-      const next = mastery.basis.find((l) => l.id !== level.id && Number(ctx.progress[l.id]?.stars || 0) < 3);
+    } else if (evaluation.allPassed && level.code.startsWith("P")) {
+      const next = mastery.patterns.find((l) => l.id !== level.id && Number(ctx.progress[l.id]?.stars || 0) < 3);
       banner = `<div class="victory-banner">
         <div class="victory-text"><span class="victory-kicker">${stars(3)} ${esc(xpLabel)}</span>
-          <strong>Vector Mastered${next ? ` · Next: ${esc(next.code)}` : " · All 12 complete"}</strong>
+          <strong>Pattern Mastered${next ? ` · Next: ${esc(next.code)}` : " · All 12 complete"}</strong>
           <span>${next ? esc(next.title) : `You are a ${esc(mastery.rank)}.`}</span></div>
-        ${next ? `<button type="button" class="btn btn-solid btn-sm" data-next-level="${esc(next.id)}">Next: ${esc(next.code)} →</button>` : `<button type="button" class="btn btn-solid btn-sm" data-open-map>Basis Map</button>`}
+        ${next ? `<button type="button" class="btn btn-solid btn-sm" data-next-level="${esc(next.id)}">Next: ${esc(next.code)} →</button>` : `<button type="button" class="btn btn-solid btn-sm" data-open-map>Pattern Map</button>`}
       </div>`;
     } else {
       banner = `<div class="score-bar ${evaluation.allPassed ? "is-pass" : ""}" id="score-bar">

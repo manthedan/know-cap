@@ -1,5 +1,5 @@
-import { LEVELS_01_06 } from "./basis-01-06.js";
-import { LEVELS_07_12 } from "./basis-07-12.js";
+import { LEVELS_01_06 } from "./patterns-01-06.js";
+import { LEVELS_07_12 } from "./patterns-07-12.js";
 import { spreadForCaptions } from "../../public/layout.js";
 
 /**

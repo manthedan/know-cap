@@ -56,9 +56,9 @@ test("fitToView centres the board inside the safe rect: nothing behind the rail,
       assert.ok(Math.abs(left - right) < 0.01, `${level.code} is not centred (${left.toFixed(1)} vs ${right.toFixed(1)})`);
     }
   }
-  // B01 still opens at ~100%.
-  const b01 = computeFitView(rect, nodesBounds(levelByCode("B01").starterGraph.nodes));
-  assert.ok(b01.zoom >= 0.96 && b01.zoom <= 1.12, `B01 zoom ${b01.zoom}`);
+  // P01 still opens at ~100%.
+  const b01 = computeFitView(rect, nodesBounds(levelByCode("P01").starterGraph.nodes));
+  assert.ok(b01.zoom >= 0.96 && b01.zoom <= 1.12, `P01 zoom ${b01.zoom}`);
   // Empty board: 100%, origin just inside the safe rect.
   assert.deepEqual(computeFitView(rect, null).pan, { x: 120, y: 98 });
   assert.equal(computeFitView(rect, null).zoom, 1);
@@ -146,17 +146,17 @@ const pipelineOf = (code, nodeId, variant = "solutionGraph") => {
 };
 
 test("buildNodePipeline: ordered steps from role, config and wiring", () => {
-  assert.deepEqual(labels(pipelineOf("B01", "api")), ["1. Idempotency Check", "2. Persist SQLite", "3. Enqueue Fair Queue"]);
-  assert.deepEqual(labels(pipelineOf("B10", "api")), ["1. Zookie Watermark", "2. Decision Cache", "3. Tuple Graph Eval"]);
-  assert.deepEqual(labels(pipelineOf("B08", "api")), ["1. Idempotency", "2. Monotonic Fence", "3. Atomic Hold SQL"]);
-  assert.deepEqual(labels(pipelineOf("B02", "gw1")), ["1. Ingress", "2. Rate Limit (Lua)", "3. Route Upstream"]);
+  assert.deepEqual(labels(pipelineOf("P01", "api")), ["1. Idempotency Check", "2. Persist SQLite", "3. Enqueue Fair Queue"]);
+  assert.deepEqual(labels(pipelineOf("P10", "api")), ["1. Zookie Watermark", "2. Decision Cache", "3. Tuple Graph Eval"]);
+  assert.deepEqual(labels(pipelineOf("P08", "api")), ["1. Idempotency", "2. Monotonic Fence", "3. Atomic Hold SQL"]);
+  assert.deepEqual(labels(pipelineOf("P02", "gw1")), ["1. Ingress", "2. Rate Limit (Lua)", "3. Route Upstream"]);
 
   // A gateway with every stage on: 1. Ingress → 2. Rate Limit (Lua) → 3. Waiting Room → 4. Route Upstream.
   const gw = { id: "g", type: "gateway", config: { rateLimitEnabled: true, rateLimitMode: "atomic_token_bucket", waitingRoomEnabled: true } };
   assert.deepEqual(labels(buildNodePipeline(gw, { nodes: [gw], edges: [] })), ["1. Ingress", "2. Rate Limit (Lua)", "3. Waiting Room", "4. Route Upstream"]);
 
-  // Naive B01 starter: idempotency is an optional step that is OFF, and numbering skips it.
-  const naive = pipelineOf("B01", "api", "starterGraph");
+  // Naive P01 starter: idempotency is an optional step that is OFF, and numbering skips it.
+  const naive = pipelineOf("P01", "api", "starterGraph");
   const idem = naive.find((s) => s.id === "idempotency");
   assert.equal(idem.state, "off");
   assert.equal(idem.kind, "toggle");
@@ -165,7 +165,7 @@ test("buildNodePipeline: ordered steps from role, config and wiring", () => {
   assert.deepEqual(labels(naive), ["1. Persist SQLite", "2. Enqueue FIFO Queue"]);
 
   // Clicking the block = applying its patch: the step snaps solid into the same slot.
-  const g = structuredClone(levelByCode("B01").starterGraph);
+  const g = structuredClone(levelByCode("P01").starterGraph);
   const api = g.nodes.find((n) => n.id === "api");
   Object.assign(api.config, idem.patch);
   const after = buildNodePipeline(api, g);
@@ -204,7 +204,7 @@ test("buildNodePipeline: ordered steps from role, config and wiring", () => {
 });
 
 test("pipeline + tinker strips render as compact inspector blocks", () => {
-  const g = levelByCode("B01").starterGraph;
+  const g = levelByCode("P01").starterGraph;
   const html = pipelineHtml(g.nodes.find((n) => n.id === "api"), g);
   assert.match(html, /Execution pipeline/);
   assert.match(html, /class="pipe-step is-off" data-pipe-step="idempotency" aria-pressed="false"[^>]*>.*Enable Idempotency Check/s);
@@ -224,8 +224,8 @@ test("pipeline + tinker strips render as compact inspector blocks", () => {
 
 test("POST /api/workspace/probe runs real single-component probes, scoped to the workspace", async () => {
   await withServer(async ({ call }) => {
-    // --- cache: flush_cache (B07 reference: warm a key, flush, the next read misses again)
-    const b07 = levelByCode("B07");
+    // --- cache: flush_cache (P07 reference: warm a key, flush, the next read misses again)
+    const b07 = levelByCode("P07");
     await call("/api/workspace/load", { levelId: b07.id, variant: "solution" }, "tabA");
     const sample = b07.sampleRequests[0];
     const send = (ws) => call("/api/workspace/request", { method: sample.method, path: sample.path, headers: sample.headers || {}, body: sample.body || {}, query: sample.query || {} }, ws);
@@ -242,7 +242,7 @@ test("POST /api/workspace/probe runs real single-component probes, scoped to the
       assert.equal(res.data.state.nodes[id].cache.keys.length, 0, "every KV key is gone");
     }
 
-    // --- workspace scoping: tabB never loaded B07, so the same node id does not exist there.
+    // --- workspace scoping: tabB never loaded P07, so the same node id does not exist there.
     const other = await call("/api/workspace/probe", { nodeId: warmIds[0], action: "flush_cache" }, "tabB");
     assert.equal(other.status, 400);
     assert.equal(other.data.ok, false);
@@ -267,7 +267,7 @@ test("POST /api/workspace/probe runs real single-component probes, scoped to the
     assert.deepEqual(reseeded.data.state.nodes[dbNode.id].sqlite.tables.map((t) => [t.name, t.rowCount]), before.map((t) => [t.name, t.rowCount]));
 
     // --- authz: revoke_alice really deletes the tuple and bumps the revision
-    const b10 = levelByCode("B10");
+    const b10 = levelByCode("P10");
     const loaded = await call("/api/workspace/load", { levelId: b10.id, variant: "solution" }, "tabA");
     const rev0 = loaded.data.state.authzRevision;
     const tuple = "SELECT COUNT(*) AS n FROM authz_tuples WHERE subject='user:alice' AND object='team:eng'";
@@ -284,7 +284,7 @@ test("POST /api/workspace/probe runs real single-component probes, scoped to the
 });
 
 test("queue probe: reclaim_leases expires every outstanding lease", () => {
-  const b01 = levelByCode("B01");
+  const b01 = levelByCode("P01");
   const rt = new WorkspaceRuntime(b01.solutionGraph, b01.id);
   try {
     const q = rt.queueNodes.get("q");
@@ -307,19 +307,19 @@ test("queue probe: reclaim_leases expires every outstanding lease", () => {
 
 // ---------------------------------------------------------------- B4 Backpack
 
-test("Backpack: six stamps, unlocked in Sandbox, earned with 3★ in Basis Vector levels", () => {
+test("Backpack: six stamps, unlocked in Sandbox, earned with 3★ in Pattern levels", () => {
   assert.deepEqual(STAMPS.map((s) => `${s.code} · ${s.title}`), [
-    "B01 · Fair Queue + 2 Workers",
-    "B02 · Atomic Rate Limiter",
-    "B05 · CAS Blob Offload",
-    "B06 · Resumable Stream",
-    "B07 · Singleflight + L1 Shield",
-    "B12 · Quorum Replicated DB",
+    "P01 · Fair Queue + 2 Workers",
+    "P02 · Atomic Rate Limiter",
+    "P05 · CAS Blob Offload",
+    "P06 · Resumable Stream",
+    "P07 · Singleflight + L1 Shield",
+    "P12 · Quorum Replicated DB",
   ]);
-  const sandbox = ALL_LEVELS.find((l) => !l.code.startsWith("B"));
-  const b01 = levelByCode("B01");
+  const sandbox = ALL_LEVELS.find((l) => !l.code.startsWith("P"));
+  const b01 = levelByCode("P01");
   for (const s of STAMPS) {
-    assert.equal(levelByCode(s.code).id, s.levelId, `${s.code} points at its own vector`);
+    assert.equal(levelByCode(s.code).id, s.levelId, `${s.code} points at its own pattern`);
     assert.equal(stampUnlocked(s, sandbox, {}), true, "everything is unlocked in the Sandbox");
     assert.equal(stampUnlocked(s, b01, {}), false);
     assert.equal(stampUnlocked(s, b01, { [s.levelId]: { stars: 2 } }), false);
@@ -335,18 +335,18 @@ test("Backpack: six stamps, unlocked in Sandbox, earned with 3★ in Basis Vecto
       for (const [k, v] of Object.entries(p.config)) if (k !== "schemaSql") assert.deepEqual(v, src.config[k], `${s.code} ${p.key}.${k}`);
     }
   }
-  assert.equal(stampLockHint(STAMPS[1]), "Master B02 (3★) to unlock — or try in Sandbox");
+  assert.equal(stampLockHint(STAMPS[1]), "Master P02 (3★) to unlock — or try in Sandbox");
   const quorum = resolveStamp(STAMPS[5], ALL_LEVELS);
-  assert.equal(quorum.nodes[0].config.schemaSql, levelByCode("B12").solutionGraph.nodes.find((n) => n.id === "p1").config.schemaSql);
+  assert.equal(quorum.nodes[0].config.schemaSql, levelByCode("P12").solutionGraph.nodes.find((n) => n.id === "p1").config.schemaSql);
 });
 
 test("Backpack stamping drops a pre-wired block with unique ids onto a clear area, and it runs", () => {
-  const sandbox = ALL_LEVELS.find((l) => !l.code.startsWith("B"));
+  const sandbox = ALL_LEVELS.find((l) => !l.code.startsWith("P"));
   const graph = structuredClone(sandbox.starterGraph);
   const overlaps = (a, b) => a.x < b.x + NODE_W && a.x + NODE_W > b.x && a.y < b.y + NODE_H && a.y + NODE_H > b.y;
 
   for (const stamp of [...STAMPS, STAMPS[0]]) {
-    // the last iteration stamps B01 a second time
+    // the last iteration stamps P01 a second time
     const before = structuredClone(graph);
     const fresh = instantiateStamp(resolveStamp(stamp, ALL_LEVELS), graph);
     assert.equal(fresh.nodes.length, stamp.nodes.length);

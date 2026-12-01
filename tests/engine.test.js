@@ -4,9 +4,9 @@ import { ALL_LEVELS } from "../server/levels/index.js";
 import { evaluateLevelChallenges } from "../server/engine/evaluator.js";
 import { WorkspaceRuntime } from "../server/engine/runtime.js";
 
-test("All 12 Basis Vectors exist and pass 100% on solutionGraph while starterGraph passes Happy Path and fails Chaos", () => {
-  const basisLevels = ALL_LEVELS.filter((l) => l.code.startsWith("B"));
-  assert.equal(basisLevels.length, 12, "Expected all 12 basis vectors");
+test("All 12 Core Patterns exist and pass 100% on solutionGraph while starterGraph passes Happy Path and fails Chaos", () => {
+  const basisLevels = ALL_LEVELS.filter((l) => l.code.startsWith("P"));
+  assert.equal(basisLevels.length, 12, "Expected all 12 core patterns");
 
   for (const level of basisLevels) {
     const starterReport = evaluateLevelChallenges(level.id, level.starterGraph);

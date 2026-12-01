@@ -526,8 +526,8 @@ test("B1 · a passing live Send through the failed component clears its stale FA
 });
 
 test("B2 · selecting Job API never parks the node bar on `INSERT job`", () => {
-  const starter = clone(levelByCode("B01").starterGraph);
-  assert.ok(starter.edges.some((e) => e.label === "INSERT job"), "the B01 baseline has the `INSERT job` wire");
+  const starter = clone(levelByCode("P01").starterGraph);
+  assert.ok(starter.edges.some((e) => e.label === "INSERT job"), "the P01 baseline has the `INSERT job` wire");
   const { canvas, bar } = makeCanvas(starter);
   const api = canvas.graph.nodes.find((n) => n.label === "Job API");
   const insert = canvas.labelPos.get(canvas.graph.edges.find((e) => e.label === "INSERT job").id).rect;
@@ -566,8 +566,8 @@ test("B3 · the comet's action pill rides above the static wire caption band", (
   assert.match(src, /let pillLift = ACTION_PILL_LIFT;/);
   assert.match(src, /\(p\.y - pillLift\)\.toFixed\(1\)/);
 
-  // B01: `Pull job` sits `y - 12` above the Queue → Worker wire that the JOB_DONE comet flies along.
-  const { canvas } = makeCanvas(clone(levelByCode("B01").starterGraph));
+  // P01: `Pull job` sits `y - 12` above the Queue → Worker wire that the JOB_DONE comet flies along.
+  const { canvas } = makeCanvas(clone(levelByCode("P01").starterGraph));
   const edge = canvas.graph.edges.find((e) => e.label === "Pull job");
   const pts = canvas.routedEdges.get(edge.id);
   const caption = canvas.labelPos.get(edge.id).rect;
@@ -583,7 +583,7 @@ test("B3 · the comet's action pill rides above the static wire caption band", (
   assert.equal(actionPillLift([{ x: 0, y: 900 }, { x: 300, y: 900 }], pillW, canvas.placedLabels), 26);
 });
 
-test("B4 · typography polish: watermark contrast, Closed-Book pill, uniform Basis Map rows", () => {
+test("B4 · typography polish: watermark contrast, Closed-Book pill, uniform Pattern Map rows", () => {
   const css = read("styles.css");
   assert.match(css, /:root\[data-theme="dark"\] \.canvas-empty \{ color: var\(--ink-2\); opacity: 0\.72; \}/);
   assert.match(css, /:root\[data-theme="dark"\] \.sd-edge-label \{ fill: /);
@@ -596,7 +596,7 @@ test("B4 · typography polish: watermark contrast, Closed-Book pill, uniform Bas
   assert.match(css, /\.cb-tag \{[^}]*border-radius: 10px;[^}]*white-space: nowrap;/);
   assert.match(css, /\.mission-cb \{[^}]*flex: none;/);
 
-  // Basis Map: stretched rows and a two-line axis slot on every card.
+  // Pattern Map: stretched rows and a two-line axis slot on every card.
   assert.match(css, /\.levels-grid \{[^}]*align-items: stretch;/);
   assert.match(css, /\.map-axis \{ min-height: calc\(2 \* 1\.35em\); \}/);
   assert.match(read("app.js"), /class="level-card-axis map-axis"/);

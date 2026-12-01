@@ -1,6 +1,6 @@
 // Closed-Book Mode helpers. Pure (no DOM): shared by the studio and the tests.
 //
-// A closed-book drill starts a Basis Vector on an empty whiteboard. The learner still needs to know
+// A closed-book drill starts a pattern on an empty whiteboard. The learner still needs to know
 // WHAT the design must serve (endpoints + table names) and a freshly dropped component has to run
 // on the first Send — without either of those giving the architecture away.
 
@@ -66,7 +66,7 @@ export function parseSchemaTables(schemaSql) {
   return tables;
 }
 
-const isBasis = (level) => Boolean(level?.code?.startsWith("B"));
+const isPattern = (level) => Boolean(level?.code?.startsWith("P"));
 const SQL_TYPES = new Set(["database", "authz"]);
 const starterOf = (level, type) => (level?.starterGraph?.nodes || []).filter((n) => n.type === type);
 
@@ -104,7 +104,7 @@ export function levelContract(level) {
 
 /** The level's own schema + seed for a SQLite-backed node type, or null (sandbox / level has none). */
 export function levelSchemaFor(level, type, index = 0) {
-  if (!isBasis(level) || !SQL_TYPES.has(type)) return null;
+  if (!isPattern(level) || !SQL_TYPES.has(type)) return null;
   const pool = starterOf(level, type).filter((n) => n.config?.schemaSql);
   if (!pool.length) return null;
   const src = pool[Math.min(index, pool.length - 1)];
@@ -113,7 +113,7 @@ export function levelSchemaFor(level, type, index = 0) {
 
 /** The role the level's workers / services run (`search_shard` in B03, `log_runner` in B06, …). */
 export function levelPrimaryRole(level, type) {
-  if (!isBasis(level)) return null;
+  if (!isPattern(level)) return null;
   return starterOf(level, type).find((n) => n.config?.role)?.config.role || null;
 }
 
@@ -128,7 +128,7 @@ export function levelPrimaryRole(level, type) {
  * Only naive starter values are used — nothing here reveals a reference-only setting.
  */
 export function levelNodeDefaults(level, type, graph) {
-  if (!isBasis(level)) return null;
+  if (!isPattern(level)) return null;
   const have = (graph?.nodes || []).filter((n) => n.type === type).length;
   const pool = starterOf(level, type);
   if (!pool.length) return null;
