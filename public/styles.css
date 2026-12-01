@@ -899,19 +899,21 @@ kbd {
 /* ---------------------------------------------------------------- drawer */
 
 .studio-drawer { display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--bg); border-left: 1px solid var(--line); min-height: 0; min-width: 0; }
-.drawer-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px 10px 0; border-bottom: 1px solid var(--line); }
+.drawer-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 8px 8px 0; border-bottom: 1px solid var(--line); }
 .drawer-tab {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 5px;
   height: 36px;
+  min-width: 0;
+  white-space: nowrap;
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
   color: var(--ink-3);
   font-weight: 650;
-  font-size: 13px;
+  font-size: 12.5px;
 }
 .drawer-tab:hover { color: var(--ink); }
 .drawer-tab.active { color: var(--ink); border-bottom-color: var(--accent); }
@@ -1427,7 +1429,7 @@ button.pipe-step.is-on:hover { border-color: var(--accent); }
 .level-card-inv span { font-size: 9px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent); margin-right: 5px; }
 .level-card-saved { font-size: 10.5px; color: var(--ink-3); font-weight: 600; }
 .level-card-foot { display: flex; align-items: center; gap: 8px; min-height: 18px; margin-top: auto; }
-/* Uniform Basis Map rows: every card fills its row and reserves two lines for the axis. */
+/* Uniform Pattern Map rows: every card fills its row and reserves two lines for the axis. */
 .level-card { height: 100%; }
 .map-axis { min-height: calc(2 * 1.35em); }
 .status-chip { font-size: 9.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 7px; border-radius: 9px; border: 1px solid var(--line-strong); color: var(--ink-3); white-space: nowrap; }

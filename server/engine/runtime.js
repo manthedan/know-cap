@@ -772,7 +772,7 @@ export class WorkspaceRuntime {
   }
 
   /**
-   * Core Service request dispatcher. Handles all 12 Basis Vector domains + generic SQLite auto-CRUD!
+   * Core Service request dispatcher. Handles all 12 core pattern domains + generic SQLite auto-CRUD!
    */
   handleServiceRequest(svc, gw, client, req, trace, simOptions) {
     const role = svc.config.role || "generic_rest";

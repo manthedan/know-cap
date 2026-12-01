@@ -3,7 +3,7 @@ import { esc, statusClass } from "./util.js";
 /**
  * Live Sample Mini-Apps — real interactive frontends hitting `/sandbox/v1/*` on the learner's
  * live workspace (with `X-Workspace-Id`). Where domains overlap, levels share a compact archetype
- * so all 12 Basis Vectors + Dynamic Freebuild CRUD feel cohesive without bloat.
+ * so all 12 core patterns + Dynamic Freebuild CRUD feel cohesive without bloat.
  */
 export const LIVE_APP_META = {
   "11-chat-delivery": {

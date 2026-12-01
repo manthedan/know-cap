@@ -24,8 +24,8 @@
           <span class="brand-dot" title="Live Node.js + SQLite runtime is running"></span>
           <span class="brand-name">Know <span class="brand-cap">CAP</span></span>
         </div>
-        <button type="button" class="level-picker-btn" id="btn-open-levels" title="Open the Basis Map: all 12 vectors + sandbox">
-          <span class="level-code" id="hud-level-code">B01</span>
+        <button type="button" class="level-picker-btn" id="btn-open-levels" title="Open the Pattern Map: all 12 patterns + sandbox">
+          <span class="level-code" id="hud-level-code">P01</span>
           <span class="level-title" id="hud-level-title">Loading…</span>
           <span class="level-stars" id="hud-level-stars"></span>
           <span class="chevron" aria-hidden="true">▾</span>
@@ -33,7 +33,7 @@
       </div>
 
       <div class="topbar-center">
-        <button type="button" class="mastery-pill" id="hud-mastery" title="Open the Basis Map">
+        <button type="button" class="mastery-pill" id="hud-mastery" title="Open the Pattern Map">
           <span class="mastery-ico" id="hud-rank-ico"></span>
           <span class="mastery-text">
             <span class="mastery-rank" id="hud-rank">Whiteboard Rookie</span>
@@ -45,7 +45,7 @@
 
       <div class="topbar-right">
         <button type="button" class="btn btn-ghost btn-sm" id="btn-load-starter" title="Reset this level to its naive baseline (undoable)">Reset</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="btn-load-blank" aria-pressed="false" title="Closed-Book Mode: start this vector on an empty whiteboard with a 15:00 drill timer (undo with ⌘Z)">Blank<span class="blank-clock hidden" id="blank-clock" aria-hidden="true"></span></button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-load-blank" aria-pressed="false" title="Closed-Book Mode: start this pattern on an empty whiteboard with a 15:00 drill timer (undo with ⌘Z)">Blank<span class="blank-clock hidden" id="blank-clock" aria-hidden="true"></span></button>
         <button type="button" class="btn btn-ghost btn-sm" id="btn-load-solution" title="Load the reference architecture (undo with ⌘Z to get your design back)">Reference</button>
         <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-faults" title="Clear every injected fault" disabled>Heal all<span class="count-badge hidden" id="fault-badge">0</span></button>
         <span class="topbar-sep" aria-hidden="true"></span>
@@ -98,12 +98,12 @@
           <nav class="comp-rail" aria-label="Add live components (click to add, or drag onto the canvas)">
             <div class="rail-list" id="node-palette"></div>
             <span class="rail-sep" aria-hidden="true"></span>
-            <button type="button" class="rail-btn rail-backpack" id="btn-backpack" aria-haspopup="dialog" aria-expanded="false" aria-controls="backpack-pop" title="Backpack — reusable Basis Vector pattern stamps">
+            <button type="button" class="rail-btn rail-backpack" id="btn-backpack" aria-haspopup="dialog" aria-expanded="false" aria-controls="backpack-pop" title="Backpack — reusable architecture pattern stamps">
               <span class="type-tile"><span data-ico="backpack"></span></span><span class="rail-label">Backpack</span></button>
           </nav>
 
           <!-- Backpack: reusable architecture pattern stamps -->
-          <div class="backpack-pop hidden" id="backpack-pop" role="dialog" aria-label="Backpack: Basis Vector pattern stamps"></div>
+          <div class="backpack-pop hidden" id="backpack-pop" role="dialog" aria-label="Backpack: reusable architecture pattern stamps"></div>
 
           <!-- Stage top bar: tool pill (centre) + zoom cluster (right) share one flex row, so they can never overlap -->
           <div class="stage-top">
@@ -202,13 +202,13 @@
     </main>
   </div>
 
-  <!-- Basis Map modal -->
-  <div class="modal-scrim hidden" id="levels-modal" role="dialog" aria-modal="true" aria-label="Basis Map">
+  <!-- Pattern Map modal -->
+  <div class="modal-scrim hidden" id="levels-modal" role="dialog" aria-modal="true" aria-label="Pattern Map">
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <span class="kicker">Basis Map</span>
-          <h2>12 orthogonal vectors of system design</h2>
+          <span class="kicker">Pattern Map</span>
+          <h2>12 core patterns of system design</h2>
         </div>
         <button type="button" class="btn btn-quiet btn-sm" data-close-modal>Close <kbd>Esc</kbd></button>
       </div>

@@ -47,8 +47,8 @@ async function withServer(fn) {
 
 // ---------------------------------------------------------------- Closed-Book Mode
 
-test("Closed-Book: a minimal B01 graph built from a blank board with level-aware defaults passes Challenge 1", () => {
-  const level = levelByCode("B01");
+test("Closed-Book: a minimal P01 graph built from a blank board with level-aware defaults passes Challenge 1", () => {
+  const level = levelByCode("P01");
   const g = blankGraph();
   assert.deepEqual(g, { nodes: [], edges: [] });
 
@@ -77,8 +77,8 @@ test("Closed-Book: a minimal B01 graph built from a blank board with level-aware
   assert.equal(evaluateLevelChallenges(level.id, generic).results[0].passed, false);
 });
 
-test("Closed-Book: rebuilding every Basis Vector's starter topology from the rail passes its happy path", () => {
-  for (const level of ALL_LEVELS.filter((l) => l.code.startsWith("B"))) {
+test("Closed-Book: rebuilding every Pattern's starter topology from the rail passes its happy path", () => {
+  for (const level of ALL_LEVELS.filter((l) => l.code.startsWith("P"))) {
     const g = blankGraph();
     const map = new Map();
     for (const n of level.starterGraph.nodes) map.set(n.id, dropNode(level, g, n.type));
@@ -89,7 +89,7 @@ test("Closed-Book: rebuilding every Basis Vector's starter topology from the rai
 });
 
 test("Closed-Book: schema helpers, worker roles and the API & schema contract are derived from the level", () => {
-  const b01 = levelByCode("B01");
+  const b01 = levelByCode("P01");
   const contract = levelContract(b01);
   assert.deepEqual(contract.endpoints.map((e) => `${e.method} ${e.path}`), ["POST /v1/jobs"]);
   assert.ok(contract.endpoints[0].fields.includes("tenant_id") && contract.endpoints[0].fields.includes("idempotency_key"));
@@ -110,8 +110,8 @@ test("Closed-Book: schema helpers, worker roles and the API & schema contract ar
   }
 
   // Worker role follows the level; the Nth shard dropped mirrors the Nth starter shard.
-  const b03 = levelByCode("B03");
-  const b06 = levelByCode("B06");
+  const b03 = levelByCode("P03");
+  const b06 = levelByCode("P06");
   assert.equal(levelPrimaryRole(b03, "worker"), "search_shard");
   assert.equal(levelPrimaryRole(b06, "worker"), "log_runner");
   const g = blankGraph();
@@ -123,19 +123,19 @@ test("Closed-Book: schema helpers, worker roles and the API & schema contract ar
   assert.equal(dropNode(b06, blankGraph(), "worker").config.role, "log_runner");
 
   // Schema + seed for the DB inspector's "Load level schema & seed" button.
-  const b08 = levelByCode("B08");
+  const b08 = levelByCode("P08");
   const schema = levelSchemaFor(b08, "database");
   assert.match(schema.schemaSql, /CREATE TABLE inventory/);
   assert.match(schema.seedSql, /seat_A12/);
   const generic = { type: "database", config: structuredClone(NODE_TYPE_MAP.get("database").defaultConfig) };
   assert.equal(hasLevelSchema(generic, schema), false);
   assert.equal(hasLevelSchema({ config: { schemaSql: `  ${schema.schemaSql.replace(/\n/g, "\n  ")}` } }, schema), true);
-  const authz = levelNodeDefaults(levelByCode("B10"), "authz", blankGraph());
+  const authz = levelNodeDefaults(levelByCode("P10"), "authz", blankGraph());
   assert.match(authz.config.schemaSql, /authz_tuples/);
   assert.match(authz.config.seedSql, /team:eng/);
 
   // The sandbox has no level to be aware of; types a level does not use keep catalog defaults.
-  const sandbox = ALL_LEVELS.find((l) => !l.code.startsWith("B"));
+  const sandbox = ALL_LEVELS.find((l) => !l.code.startsWith("P"));
   assert.equal(levelNodeDefaults(sandbox, "database", blankGraph()), null);
   assert.equal(levelSchemaFor(sandbox, "database"), null);
   assert.equal(levelNodeDefaults(b01, "authz", blankGraph()), null);
@@ -280,7 +280,7 @@ test("/sandbox forwards every end-to-end header to the runtime and drops hop-by-
 
   // A forwarded Idempotency-Key really dedups in a level that honours it.
   await withServer(async ({ call }) => {
-    const level = levelByCode("B01");
+    const level = levelByCode("P01");
     await call("/api/workspace/load", { ws: "idem", body: { levelId: level.id, variant: "solution" } });
     const post = () => call("/sandbox/v1/jobs", { ws: "idem", body: { tenant_id: "t1", type: "resize" }, headers: { "Idempotency-Key": "same-key" } });
     await post();
@@ -324,8 +324,8 @@ test("Send → Break → Fix → Run chips are a monotonic progression", () => {
   assert.equal(loopProgress({ break: true, run: false }), 2);
 });
 
-test("B01 opens at ~100% zoom: captions fit on the unspread layout and the board fits a 1440px stage", () => {
-  const b01 = levelByCode("B01");
+test("P01 opens at ~100% zoom: captions fit on the unspread layout and the board fits a 1440px stage", () => {
+  const b01 = levelByCode("P01");
   const authored = (g) => g.nodes.map((n) => [n.id, n.x, n.y]);
   for (const g of [b01.starterGraph, b01.solutionGraph]) {
     assert.equal(captionProblems(g).score, 0);

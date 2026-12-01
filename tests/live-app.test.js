@@ -12,7 +12,7 @@ async function startServer() {
   return { server, port, base: `http://127.0.0.1:${port}` };
 }
 
-test("Live Mini-Apps cover all 12 Basis Vectors and Freebuild Sandbox with explicit archetypes", () => {
+test("Live Mini-Apps cover all 12 Core Patterns and Freebuild Sandbox with explicit archetypes", () => {
   for (const lvl of ALL_LEVELS) {
     const meta = describeLiveApp(lvl.id);
     assert.ok(LIVE_APP_META[lvl.id], `missing LIVE_APP_META entry for ${lvl.id}`);
@@ -43,7 +43,7 @@ test("HTTP server serves /live-app.html and /live-app.js, honors X-Sim-Options o
     );
     await new Promise((r) => setTimeout(r, 80));
 
-    // Load B07 Distributed Cache starter graph -> broadcasts `event: workspace`
+    // Load P07 Distributed Cache starter graph -> broadcasts `event: workspace`
     const loadRes = await fetch(`${base}/api/workspace/load`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Workspace-Id": "ws-miniapp" },

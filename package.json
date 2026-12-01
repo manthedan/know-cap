@@ -1,7 +1,7 @@
 {
   "name": "know-cap",
   "version": "0.1.0",
-  "description": "Know CAP — gamified live systems design playground with an Excalidraw-style canvas, real toy REST services, real SQLite databases, packet tracing, chaos engineering, and all 12 Basis Vector exercises.",
+  "description": "Know CAP — gamified live systems design playground with an Excalidraw-style canvas, real toy REST services, real SQLite databases, packet tracing, chaos engineering, and 12 core systems design patterns.",
   "type": "module",
   "scripts": {
     "start": "node server/index.js",

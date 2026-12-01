@@ -12,7 +12,7 @@ import { diffAgainstReference, nudgesForChallenge, CHALLENGE_NUDGES, graphSignat
 import { splitPathQuery, foldQueryIntoPath, buildCurl } from "../public/util.js";
 
 const level = (id) => ALL_LEVELS.find((l) => l.id === id);
-const basis = ALL_LEVELS.filter((l) => l.code.startsWith("B"));
+const basis = ALL_LEVELS.filter((l) => l.code.startsWith("P"));
 
 // ---------------------------------------------------------------- .excalidraw export
 
@@ -107,7 +107,7 @@ test("exportToExcalidraw produces a valid Excalidraw v2 scene with bound arrows,
   assert.deepEqual(exportToExcalidraw(graph, annotations), scene);
   const bare = exportToExcalidraw(graph, undefined);
   assert.equal(bare.elements.filter((e) => e.type === "frame").length, 0);
-  assert.equal(exportFileBase({ code: "B01", title: "Job Scheduler & Queue" }), "b01-job-scheduler-queue");
+  assert.equal(exportFileBase({ code: "P01", title: "Job Scheduler & Queue" }), "p01-job-scheduler-queue");
 });
 
 // ---------------------------------------------------------------- routing + captions
@@ -162,7 +162,7 @@ test("fan-out wires leave on separate lanes and every caption stays attached to 
   assert.equal(e3pos.pos.text, "Fair enqueue");
   assert.ok(labelGap(e3pos.pts, e3pos.pos.rect) <= LABEL_ATTACH_GAP, "`Fair enqueue` stays on the Job API -> Queue wire");
 
-  // B01 reference: Job API -> SQLite exits above Job API -> Queue on the same (right) side
+  // P01 reference: Job API -> SQLite exits above Job API -> Queue on the same (right) side
   const g = level("07-job-scheduler").solutionGraph;
   const r = routeGraphEdges(g.nodes, g.edges);
   const api = g.nodes.find((n) => n.id === "api");

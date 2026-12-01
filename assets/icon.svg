@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#e11d48"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#ffffff">SD</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Know CAP">
+  <rect width="64" height="64" rx="14" fill="#1c1c1a"/>
+  <circle cx="18" cy="32" r="7" fill="#6fcf9b"/>
+  <path d="M26 32h14m0 0l-6-6m6 6l-6 6" stroke="#e6b17e" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="44" y="22" width="12" height="20" rx="3" fill="#e6b17e"/>
 </svg>

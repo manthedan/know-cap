@@ -518,7 +518,7 @@ function updateHud() {
   $("hud-rank-bar").style.width = `${Math.round(m.tierProgress * 100)}%`;
   $("hud-xp-val").textContent = `${m.totalXp.toLocaleString()} XP`;
   $("hud-stars-total").textContent = `${m.stars}/${m.maxStars} ★`;
-  $("hud-mastery").title = m.nextRank ? `${m.rank} — ${m.toNext} XP to ${m.nextRank}. Open the Basis Map.` : `${m.rank} — every vector mastered.`;
+  $("hud-mastery").title = m.nextRank ? `${m.rank} — ${m.toNext} XP to ${m.nextRank}. Open the Pattern Map.` : `${m.rank} — every pattern mastered.`;
   $("hud-mastery").dataset.tier = String(m.tier);
   updateTabBadges();
 }
@@ -1372,7 +1372,7 @@ function openLevelsModal() {
     <div class="rank-track">
       <ol class="rank-pips">${RANKS.map((r, i) => `<li class="${i < m.tier ? "is-done" : i === m.tier ? "is-now" : ""}" title="${esc(r)}"><span></span><em>${esc(rankShort(r))}</em></li>`).join("")}</ol>
       <div class="rank-meta"><span><strong>${m.xp.toLocaleString()}</strong> / ${m.maxXp.toLocaleString()} XP</span><span><strong>${m.stars}</strong> / ${m.maxStars} ★</span>
-        <span>${m.nextRank ? `${m.toNext.toLocaleString()} XP to ${esc(m.nextRank)}` : "Every vector mastered"}</span></div>
+        <span>${m.nextRank ? `${m.toNext.toLocaleString()} XP to ${esc(m.nextRank)}` : "Every pattern mastered"}</span></div>
     </div>`;
 
   const card = (lvl) => {
@@ -1393,9 +1393,9 @@ function openLevelsModal() {
         <div class="level-card-foot"><span class="status-chip ${status[0]}">${status[1]}</span>${hasSaved && !isCur ? `<span class="level-card-saved">Saved canvas</span>` : ""}</div>
       </button>`;
   };
-  const sandbox = appState.levels.find((l) => !l.code.startsWith("B"));
+  const sandbox = appState.levels.find((l) => !l.code.startsWith("P"));
   $("levels-grid").innerHTML =
-    m.basis.map(card).join("") +
+    m.patterns.map(card).join("") +
     (sandbox
       ? `<button type="button" class="level-card sandbox-card ${appState.currentLevel?.id === sandbox.id ? "is-current" : ""}" data-pick-level="${esc(sandbox.id)}">
           <span class="type-tile type-database">${icon("database", 20)}</span>
@@ -1457,9 +1457,9 @@ const SHORTCUTS = [
       ["B", "Burst — fire 6 rapid requests"],
       ["⌘ ↵", "Run challenges"],
       ["← →", "Step hops in the Trace tab"],
-      ["Alt 1 / Alt 2 / Alt 3", "Mission / Inspect / Trace"],
+      ["Alt 1–4", "Mission / Inspect / Trace / App"],
       ["[ / ]", "Previous / next drawer tab"],
-      ["M", "Open the Basis Map"],
+      ["M", "Open the Pattern Map"],
       ["?", "This sheet"],
     ],
   ],

@@ -15,7 +15,7 @@ test("HTTP server serves frontend, REST APIs, real SQLite schema edits, and live
     const html = await htmlRes.text();
     assert.ok(html.includes("Know CAP"));
 
-    // 2. Levels API returns 12 basis vectors + sandbox
+    // 2. Levels API returns 12 core patterns + sandbox
     const levelsRes = await fetch(`${base}/api/levels`);
     const levelsJson = await levelsRes.json();
     assert.equal(levelsJson.levels.length, 13);
@@ -48,7 +48,7 @@ test("HTTP server serves frontend, REST APIs, real SQLite schema edits, and live
     assert.equal(qJson.rows.length, 1);
     assert.equal(qJson.rows[0].title, "Live Proxy");
 
-    // 5. Evaluate a Basis Vector level over HTTP
+    // 5. Evaluate a Pattern level over HTTP
     const b08 = levelsJson.levels.find((l) => l.id === "18-contention-reservations");
     const evalRes = await fetch(`${base}/api/workspace/evaluate`, {
       method: "POST",

@@ -61,29 +61,29 @@ export const KIND_LABELS = { happy: "Happy path", chaos: "Chaos", scale: "Scale"
 export const RANKS = ["Whiteboard Rookie", "On-Call Apprentice", "Systems Builder", "Staff Architect", "Principal Engineer", "Systems Grandmaster"];
 const RANK_FRACTIONS = [0, 0.06, 0.25, 0.5, 0.75, 1];
 
-/** Progress summary across the 12 basis vectors. */
+/** Progress summary across the 12 core patterns. */
 export function computeMastery(levels, progress) {
-  const basis = levels.filter((l) => l.code.startsWith("B"));
-  const maxXp = basis.reduce((s, l) => s + (l.xpReward || 0), 0) || 1;
+  const patterns = levels.filter((l) => l.code.startsWith("P"));
+  const maxXp = patterns.reduce((s, l) => s + (l.xpReward || 0), 0) || 1;
   let xp = 0;
   let stars = 0;
-  for (const l of basis) {
+  for (const l of patterns) {
     xp += Math.min(l.xpReward || 0, Number(progress[l.id]?.xp || 0));
     stars += Number(progress[l.id]?.stars || 0);
   }
-  const bonusXp = levels.filter((l) => !l.code.startsWith("B")).reduce((s, l) => s + Number(progress[l.id]?.xp || 0), 0);
+  const bonusXp = levels.filter((l) => !l.code.startsWith("P")).reduce((s, l) => s + Number(progress[l.id]?.xp || 0), 0);
   const thresholds = RANK_FRACTIONS.map((f) => Math.round(maxXp * f));
   let tier = 0;
   for (let i = 0; i < thresholds.length; i++) if (xp >= thresholds[i]) tier = i;
   const nextAt = tier < RANKS.length - 1 ? thresholds[tier + 1] : null;
   const span = nextAt == null ? 1 : nextAt - thresholds[tier];
-  const nextUp = basis.find((l) => Number(progress[l.id]?.stars || 0) < 3) || null;
+  const nextUp = patterns.find((l) => Number(progress[l.id]?.stars || 0) < 3) || null;
   return {
     xp,
     totalXp: xp + bonusXp,
     maxXp,
     stars,
-    maxStars: basis.length * 3,
+    maxStars: patterns.length * 3,
     tier,
     rank: RANKS[tier],
     nextRank: RANKS[tier + 1] || null,
@@ -91,7 +91,7 @@ export function computeMastery(levels, progress) {
     toNext: nextAt == null ? 0 : nextAt - xp,
     tierProgress: nextAt == null ? 1 : Math.max(0, Math.min(1, (xp - thresholds[tier]) / span)),
     nextUp,
-    basis,
+    patterns,
   };
 }
 
