@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { ALL_LEVELS, getLevel } from "./levels/index.js";
 import { WorkspaceRuntime } from "./engine/runtime.js";
 import { evaluateLevelChallenges } from "./engine/evaluator.js";
+import { createGameApi } from "./game/api.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, "../public");
@@ -95,7 +96,7 @@ function splitPathQuery(rawPath, extraQuery = {}) {
 const UNFORWARDED_HEADERS = new Set([
   "connection", "keep-alive", "proxy-authenticate", "proxy-authorization", "proxy-connection", "te", "trailer", "transfer-encoding", "upgrade",
   "host", "content-length", "content-type", "content-encoding", "accept", "accept-encoding", "accept-language", "user-agent", "origin", "referer",
-  "cookie", "cache-control", "pragma", "expect", "dnt", "priority", "x-workspace-id", "x-sim-options", "x-live-app",
+  "cookie", "cache-control", "pragma", "expect", "dnt", "priority", "x-workspace-id",
 ]);
 const HEADER_WORDS = { id: "ID", api: "API", etag: "ETag", www: "WWW" };
 
@@ -220,6 +221,7 @@ export function createAppServer() {
     return runtime;
   };
   const explicitId = (req, url) => cleanWorkspaceId(req.headers["x-workspace-id"]) || cleanWorkspaceId(url.searchParams.get("workspaceId"));
+  const game = createGameApi({ readBody, sendJson });
 
   const server = http.createServer(async (req, res) => {
     try {
@@ -232,22 +234,10 @@ export function createAppServer() {
       }
       const pathname = url.pathname;
 
-      // Live HTTP sandbox proxy: curl http://127.0.0.1:4242/sandbox/v1/... (and Live Mini-Apps)
+      // Live HTTP sandbox proxy: curl http://127.0.0.1:4242/sandbox/v1/...
       if (pathname.startsWith("/sandbox/")) {
         const subPath = pathname.slice("/sandbox".length);
         const body = req.method === "GET" || req.method === "HEAD" ? {} : await readBody(req);
-        let simOptions = {};
-        if (req.headers["x-sim-options"]) {
-          try {
-            const parsed = JSON.parse(String(req.headers["x-sim-options"]));
-            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-              return sendJson(res, 400, { ok: false, error: "X-Sim-Options header must be a JSON object" });
-            }
-            simOptions = parsed;
-          } catch {
-            return sendJson(res, 400, { ok: false, error: "Invalid X-Sim-Options JSON header" });
-          }
-        }
         const query = Object.fromEntries(url.searchParams.entries());
         // A bare terminal curl lands in the most recently active tab; X-Workspace-Id pins one.
         const headerId = cleanWorkspaceId(req.headers["x-workspace-id"]);
@@ -261,18 +251,18 @@ export function createAppServer() {
           headers,
           body,
           query,
-          simOptions,
         });
-        const source = req.headers["x-live-app"] ? "app" : "sandbox";
-        broadcast(workspaceId, "traffic", { source, workspaceId, levelId: workspace.levelId, trace, state: workspace.getLiveState() });
+        broadcast(workspaceId, "traffic", { source: "sandbox", workspaceId, levelId: workspace.levelId, trace, state: workspace.getLiveState() });
         return sendJson(res, trace.status, {
           ...trace.response,
           _traceId: trace.traceId,
           _hops: trace.hops.length,
           _latencyMs: trace.totalLatencyMs,
-          _violations: trace.violations,
         });
       }
+
+      // KNOW CAP · ON-CALL — the game owns `/` and `/api/game/*`; the whiteboard lives on at /studio.html.
+      if (pathname.startsWith("/api/game/") && (await game.handle(req, res, url))) return;
 
       const workspaceId = explicitId(req, url) || DEFAULT_WORKSPACE_ID;
 
@@ -312,15 +302,13 @@ export function createAppServer() {
         const mode = body.variant === "solution" && level.solutionGraph ? "solution" : "starter";
         const graph = body.graph || (mode === "solution" ? level.solutionGraph : level.starterGraph);
         const workspace = replaceRuntime(workspaceId, new WorkspaceRuntime(graph, level.id));
-        const liveState = workspace.getLiveState();
-        broadcast(workspaceId, "workspace", { workspaceId, levelId: level.id, state: liveState });
         return sendJson(res, 200, {
           ok: true,
           workspaceId,
           level,
           variant: mode,
           graph: workspace.graph,
-          state: liveState,
+          state: workspace.getLiveState(),
         });
       }
 
@@ -435,11 +423,9 @@ export function createAppServer() {
         const body = await readBody(req);
         const workspace = workspaceFor(workspaceId);
         const result = workspace.applyNodeSchema(body.nodeId, body.schemaSql || "", body.seedSql);
-        const liveState = workspace.getLiveState();
-        if (result.ok) broadcast(workspaceId, "workspace", { workspaceId, levelId: workspace.levelId, state: liveState });
         return sendJson(res, result.ok ? 200 : 400, {
           ...result,
-          state: liveState,
+          state: workspace.getLiveState(),
         });
       }
 
@@ -474,6 +460,7 @@ export function createAppServer() {
     stopHeartbeat();
     for (const entry of workspaces.values()) entry.runtime.closeAllSqlite();
     workspaces.clear();
+    game.closeAll();
   });
 
   // An open EventSource would otherwise keep `server.close()` waiting forever.

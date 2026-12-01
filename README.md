@@ -1,76 +1,112 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Know CAP
+# Know CAP · On-Call
 
-*Systems design that actually runs.*
+*Systems design that actually runs — and then pages you at 3 AM.*
 
-**Gamified live systems design playground** with an Excalidraw-style interactive whiteboard where every box on the canvas is backed by a **real running toy component** (real HTTP routing, real `node:sqlite` databases with editable DDL schemas & live table browsers, Redis Lua/Streams caches, fair-tenant queues + DLQs, SHA-256 content-addressed blob stores, inverted-index search shards, and Zanzibar-lite AuthZ tuple graphs).
+**An on-call survival game for distributed systems.** You inherit a naive architecture that is live and
+serving real traffic. Chaos is scheduled. Ship the right pattern, on the right component, before it lands.
 
-## Quick Start
-
-Requires Node.js >= 22.13 (tested on Node 24; uses built-in `node:sqlite` — zero npm install required).
-
-```bash
-npm start
-# -> Open http://127.0.0.1:4242
-```
-
-Run the full test suite (all 12 Basis Vectors + SQLite schema flow + HTTP server & live `/sandbox` proxy):
+Nothing is faked. Every component on the board is a real toy runtime (real HTTP routing, real
+`node:sqlite` databases, Redis-style caches and streams, leased queues with DLQs, a content-addressed
+blob store, Zanzibar-style tuple graphs). Every **incident** is a scripted attack replayed against a fresh
+clone of *your current architecture* on that engine. Every **patch card** is a real mutation of the graph.
+If the engine says the job got stuck, it got stuck.
 
 ```bash
-npm test
+npm start            # Node >= 22.13 (built-in node:sqlite) — zero npm install
+# -> http://127.0.0.1:4242
+npm test             # engine + game + the whiteboard studio
 ```
 
-## What You Can Do
+## A shift
 
-1. **Draw & Wire Live Systems**: Drag components on the dot-grid canvas (toggle **✎ Sketch** for Excalidraw hand-drawn strokes), wire arrows between `Client`, `Gateway`, `REST API`, `SQLite DB`, `Redis Cache`, `Queue`, `Object Store`, `Worker`, and `AuthZ DB`.
-2. **Edit Real SQLite Schemas & Watch Data Flow**: Click any SQLite node to edit its `CREATE TABLE ...` DDL, apply it live to `node:sqlite`, fire `POST`/`GET`/`PUT` requests (or `curl http://127.0.0.1:4242/sandbox/v1/...`), watch animated packets travel along your wired arrows, and see live rows & SQL statements update in real time.
-3. **Inject Chaos Faults**: Crash nodes (`💀`), inject latency spikes (`🐌 +400ms`), freeze lock holders (`⏸ GC Pause`), or trigger network partitions (`🔀`) right from the inspector.
-4. **Master All 12 Orthogonal Basis Vectors**: Every core distributed-systems pattern is a playable level (`B01` through `B12`, plus `FREE` Sandbox) with a Naive Baseline (passes happy path, visibly fails chaos), Reference Solution, live challenge suite, actionable fix hints, stars (`★★★`), and XP tracking:
-   - `B01` · Job Scheduler & Batch Queue
-   - `B02` · Distributed Rate Limiter
-   - `B03` · Search Over a Large Corpus
-   - `B04` · Chat & Streaming Delivery
-   - `B05` · Versioned Pastebin & Large-Text Store
-   - `B06` · Async Runner & Resumable Live Streamer
-   - `B07` · Distributed Cache & Affinity Router
-   - `B08` · High-Contention Reservations & Locks
-   - `B09` · Usage Metering & Exact Billing Pipeline
-   - `B10` · Multi-Tenant AuthZ & Instant Revocation
-   - `B11` · Durable Workflows & Side-Effect Safety
-   - `B12` · Replicated KV Store & Leader Failover
-5. **Live Sample Mini-Apps (`App` tab / `/live-app.html`)**: Open the **App** drawer tab (`Alt+4`) or click **Pop out ↗** to interact with a real web app backed directly by your live `/sandbox/v1/*` server and `node:sqlite` (two-phone chat, search engine, split-editor pastebin, CI log terminal, ticket checkout, authz workspace, feature flag console, and an auto-generated CRUD admin app for Sandbox).
-
-## Whiteboard ergonomics (Excalidraw parity)
-
-| Key | Tool |
+| | |
 | --- | --- |
-| `1` / `V` | Select — `Shift`+click multi-select, drag empty canvas for a marquee, `⌘A` select all |
-| `H`, `Space`+drag, middle-drag, two-finger scroll | Hand / pan (pinch or `⌘`+scroll zooms) |
-| `A` / `5` (`C`) | Arrow / wire — or drag from a port dot |
-| `F` / `R` | Zone frame (labelled boundary behind nodes) |
-| `T` / `8`, double-click empty canvas | Text note |
-| `P` / `7` | Freehand pen |
-| `Alt`+drag | Clone-drag · `⌘D` duplicate · `⌫` delete · arrows nudge |
-| `⇧1` / `⌘0` | Zoom to fit / reset to 100% |
-| `Alt+1/2/3`, `[` `]` | Mission / Inspect / Trace |
+| **Radar** | The timeline at the top. Unknown blips resolve into named incidents as they approach; the pager panel says what each one is about to do. |
+| **Board** | The live architecture. Cyan packets are real requests, hop by hop. Click any component to open it up: live SQLite rows, last SQL, queue leases, cache keys. |
+| **Patches** | Your hand. Drag a card onto the component where that pattern *lives* (or press `1`–`9`, then click). A wrong component bounces the card and tells you why. Rollouts take a few seconds. |
+| **⚡ Deploy points** | Earned by healthy traffic. An outage chokes your income exactly when you need it. |
+| **Error budget** | Your health bar. A breach takes a chunk, then keeps burning until the fix is live. Zero = paged out. |
+| **Runbook** | Stuck on an open incident? Open the runbook: it names the fix, for a price. |
+| **Chaos storm** | The finale. Every incident strikes again, back to back. Whatever you really fixed, holds. |
 
-Frames, notes and ink are whiteboard-only annotations: they are saved and undoable but never sent to the runtime.
-**Export ▾** in the canvas pill writes a real `.excalidraw` scene (`exportToExcalidraw(graph, annotations)` in `public/export.js`) or a 2× PNG.
+Some incidents need two patches working together (a lease is useless without a second worker to take the
+job; a fencing token is useless unless storage enforces it). A fleet patch shows its rollout ring and badge
+on every component it reconfigures — both gateways, the queue and its workers.
 
-## Closed-Book Mode (blank-canvas drill)
+And not every card in your hand is a good idea. The eight **bad deploys** fix nothing and really backfire on
+the live system, so you can feel why each one is an anti-pattern:
 
-**Blank** (topbar, beside Reset / Reference, undoable with `⌘Z`) starts the active Basis Vector on an empty whiteboard:
+| Bad deploy | What it actually does to production |
+| --- | --- |
+| **Raise the Timeout** | +280 ms on the component — packets crawl, slow requests earn fewer points |
+| **One Big Lock** | +180 ms of lock contention, and the cross-process race is untouched |
+| **Add More Logging** | +120 ms of log I/O, and `DEBUG` spam buries your feed |
+| **Blind Retries ×10** | every request is re-sent: real duplicate rows / 409s / double charges until the service is idempotent |
+| **Restart Everything** | the component flaps at deploy and again every 22 s |
+| **Bigger Box** | −15% deploy-point income and a recurring cloud bill |
+| **Sticky Sessions** | extra traffic piled on one hot node, +150 ms |
+| **Nightly Cleanup Cron** | a pointless `03:00 CRON` latency spike every 13 s |
 
-- a compact **15:00 drill timer** (play / pause / reset) sits in the Mission header;
-- a collapsible **API & Schema Contract** card lists the level's endpoints and exact SQLite tables / columns (derived from the naive starter schema and the sample requests — never from the reference);
-- components dropped from the rail are **level-aware**: a SQLite / AuthZ DB arrives with the level's schema + seed rows, a Worker with the level's role (`search_shard` in B03, `log_runner` in B06), a REST API with the level's service role and a Gateway with the naive baseline edge settings. A SQLite node on any other schema shows a one-click **Load level schema & seed** in its inspector.
+None of them touch the error budget on their own, and all of them are recoverable: **roll back** a bad deploy
+by clicking its ↩ badge on the component, the *Roll Back* button in the pager, or pressing `R`.
 
-## Per-tab workspaces
+Rank is **S** for a shift with zero breaches, down to **F** for getting paged out. The post-mortem explains
+every incident — what went wrong and exactly which patterns hold it.
 
-Every browser tab owns an isolated runtime (`X-Workspace-Id`, kept in `sessionStorage`; `?workspaceId=` on the SSE stream), so two tabs on two levels never clobber each other. The server keeps at most 20 workspaces and prunes the idle ones. A bare terminal `curl …/sandbox/…` goes to the most recently active tab; add `-H 'X-Workspace-Id: <id>'` to pin one. Every end-to-end request header (`x-*`, `idempotency-key`, `last-event-id`, `authorization`, …) is forwarded into the simulated request, and a malformed JSON body gets `400 { "ok": false, "error": "Invalid JSON body" }`.
+`Space` pause (you can still read and deploy) · `1`–`9` arm a patch · `R` roll back · `,` `.` speed · `M` mute · `Esc` cancel
 
-## Live terminal sync
+## The rotation — all 12 Basis Vectors
 
-`GET /api/workspace/events` is a Server-Sent Events stream. Every request that enters through `/sandbox/*` is broadcast as a `traffic` event carrying `{ trace, state }`, so running the copied `curl` in a terminal animates the packet on the open canvas and refreshes the SQLite tables in real time.
+| Week | Services |
+| --- | --- |
+| **1 · Shadowing** | `B01` Job Scheduler · `B02` Rate Limiter · `B04` Chat Delivery · `B05` Versioned Pastebin |
+| **2 · Primary** | `B03` Corpus Search · `B06` Live Log Streamer · `B07` Distributed Cache · `B09` Metering & Billing |
+| **3 · Staff rotation** | `B08` Contention & Reservations · `B10` Multi-Tenant AuthZ · `B11` Durable Workflows · `B12` Replicated KV |
 
+34 incidents, 42 patterns, 8 bad ideas. Three difficulties: **Shadow** (long warnings, drop targets light
+up, free runbooks), **Primary**, and **Staff** (terse pages, fast chaos).
+
+**Chaos Week** is the roguelike mode: five random shifts on one carried-over error budget, with a perk
+draft (*Canary Pipeline*, *Blameless Culture*, *Chaos Monkey Contract*…) after every shift you survive.
+
+**The Runbook** is the collection: every pattern you have shipped, with the reason it works.
+
+## How it is built
+
+```
+server/engine/        the live toy runtime (unchanged soul): routing, node:sqlite, caches, queues, tracer
+server/levels/        the 12 Basis Vector architectures (naive + reference)
+server/game/
+  content.js          patch cards, incidents, decoys, perks, ambient traffic for every service
+  incidents.js        runs an incident against a fresh clone of the player's graph (never throws)
+  session.js          the shift: seeded schedule, economy, rollouts, breaches, mitigation, scoring
+  api.js              /api/game/*  — the client owns the clock, the server owns every outcome
+public/index.html     the game shell          public/game/board.js   wires, packets, shockwaves
+public/game/shift.js  one shift (HUD, radar, pager, hand, drag & drop, inspector)
+public/game/audio.js  fully procedural WebAudio (traffic plays a pentatonic scale; outages detune it)
+public/game/main.js   rotation map, briefings, post-mortems, Chaos Week, runbook
+public/studio.html    the original Excalidraw-style whiteboard studio (freebuild sandbox)
+```
+
+The shift clock is client-driven (`POST /api/game/step` advances one half-second tick) and fully seeded,
+so a shift can be paused, run at 3×, or replayed deterministically in a test. `tests/game.test.js` proves the
+design with the real engine: the naive architecture breaches every incident; every listed counter defends
+and is minimal; decoys defend nothing, every one of them measurably hurts, and production is clean again after
+a rollback; every component a card reconfigures gets its badge; an idle engineer is paged out on all 12 services; an engineer who
+reads the radar can run a flawless **S** on every service at every difficulty; a purely reactive one survives,
+bruised.
+
+```bash
+# drive a shift from a terminal
+SID=$(curl -s -XPOST localhost:4242/api/game/start -d '{"levelId":"07-job-scheduler","difficulty":"senior","seed":7}' | node -pe 'JSON.parse(require("fs").readFileSync(0)).state.sid')
+curl -s -XPOST localhost:4242/api/game/play -d "{\"sid\":\"$SID\",\"cardId\":\"dlq\",\"nodeId\":\"q\"}"
+curl -s -XPOST localhost:4242/api/game/step -d "{\"sid\":\"$SID\",\"steps\":4}"
+```
+
+## Studio (freebuild whiteboard)
+
+The original live whiteboard is still here at **`/studio.html`**: drag components, wire arrows, edit real
+SQLite DDL, fire requests, inject faults, export `.excalidraw`. Its API (`/api/workspace/*`, `/sandbox/*`,
+per-tab workspaces, SSE terminal sync) is unchanged.

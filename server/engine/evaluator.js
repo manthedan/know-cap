@@ -58,7 +58,7 @@ export function evaluateLevelChallenges(levelId, graph) {
   };
 }
 
-function runSingleChallenge(levelId, challengeId, rt) {
+export function runSingleChallenge(levelId, challengeId, rt) {
   switch (levelId) {
     case "07-job-scheduler":
       return evalJobScheduler(challengeId, rt);

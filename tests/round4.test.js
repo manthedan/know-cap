@@ -391,7 +391,7 @@ test("Backpack stamping drops a pre-wired block with unique ids onto a clear are
 });
 
 test("Backpack is wired into the studio: rail button, popover, Sandbox composition hint", () => {
-  const html = fs.readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
+  const html = fs.readFileSync(new URL("../public/studio.html", import.meta.url), "utf8");
   assert.match(html, /id="btn-backpack"[^>]*aria-controls="backpack-pop"/);
   assert.match(html, /<div class="rail-list" id="node-palette"><\/div>\s*<span class="rail-sep"/);
   const app = fs.readFileSync(new URL("../public/app.js", import.meta.url), "utf8");

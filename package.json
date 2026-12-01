@@ -1,7 +1,7 @@
 {
   "name": "know-cap",
-  "version": "0.1.0",
-  "description": "Know CAP — gamified live systems design playground with an Excalidraw-style canvas, real toy REST services, real SQLite databases, packet tracing, chaos engineering, and all 12 Basis Vector exercises.",
+  "version": "0.2.0",
+  "description": "Know CAP: On-Call \u2014 an on-call survival game for distributed systems. Every incident is replayed on a real toy architecture (real routing, real node:sqlite); every patch card is a real change to it. 12 services, a roguelike gauntlet, and the original live whiteboard studio.",
   "type": "module",
   "scripts": {
     "start": "node server/index.js",

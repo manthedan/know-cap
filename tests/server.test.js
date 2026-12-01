@@ -10,7 +10,7 @@ test("HTTP server serves frontend, REST APIs, real SQLite schema edits, and live
 
   try {
     // 1. Static HTML & JS syntax reachable
-    const htmlRes = await fetch(`${base}/`);
+    const htmlRes = await fetch(`${base}/studio.html`); // the whiteboard studio; `/` is now the on-call game
     assert.equal(htmlRes.status, 200);
     const html = await htmlRes.text();
     assert.ok(html.includes("Know CAP"));

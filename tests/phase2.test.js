@@ -168,7 +168,7 @@ test("Mission: one Reference Preview notice, single-line contract header, opt-in
   assert.doesNotMatch(css, /contract-kicker/);
   assert.match(css, /\.next-badge, \.cur-badge \{ flex: none; white-space: nowrap;/);
   assert.match(css, /\.toast \{[^}]*text-wrap: balance;/);
-  assert.match(read("index.html"), /class="canvas-empty"[^>]*>Empty whiteboard · Drag your first component from the left rail</);
+  assert.match(read("studio.html"), /class="canvas-empty"[^>]*>Empty whiteboard · Drag your first component from the left rail</);
   assert.match(css, /\.canvas-wrap\.is-empty \.canvas-empty \{ display: block; \}/);
 });
 

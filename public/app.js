@@ -23,7 +23,6 @@ import { computeMastery, diffAgainstReference, graphSignature, RANKS } from "./l
 import { downloadExcalidraw, exportBoardPng, exportFileBase } from "./export.js";
 import { sound } from "./sound.js";
 import { renderBackpack, resolveStamp, stampLockHint } from "./backpack.js";
-import { createLiveAppController } from "./live-app.js";
 
 const PROGRESS_KEY = "know_cap_progress_v1";
 const THEME_KEY = "know_cap_theme";
@@ -343,8 +342,6 @@ function applyLiveState(state, { inspector = "live" } = {}) {
   if (appState.activeTab === "inspector") {
     if (inspector === "full") renderInspector();
     else updateInspectorLive(inspectorCtx());
-  } else if (appState.activeTab === "app") {
-    liveApp?.onLiveStateUpdate();
   }
 }
 
@@ -758,27 +755,9 @@ function renderTrace() {
   if (wf && keepScroll) wf.scrollTop = keepScroll;
 }
 
-let liveApp = null;
-
-function ensureLiveApp() {
-  if (!liveApp && $("pane-app")) {
-    liveApp = createLiveAppController({
-      container: $("pane-app"),
-      getWorkspaceId: () => WORKSPACE_ID,
-      getLevelId: () => appState.currentLevel?.id || "sandbox",
-      getLiveState: () => appState.liveState,
-      onSyncNeeded: async () => {
-        if (syncTimer) await syncNow();
-      },
-    });
-  }
-  return liveApp;
-}
-
 function renderRightPane() {
   if (appState.activeTab === "mission") renderMission();
   else if (appState.activeTab === "inspector") renderInspector();
-  else if (appState.activeTab === "app") ensureLiveApp()?.render({ force: true });
   else renderTrace();
 }
 
@@ -942,9 +921,9 @@ function afterTraffic({ quiet = false, traces = [] } = {}) {
     if (!(quiet && typingInTrace)) renderTrace();
     return;
   }
-  // Inspect and App stay put (the learner is watching live rows or driving the mini-app):
-  // Trace is rendered silently behind it and its tab badge pulses.
-  if (appState.activeTab === "inspector" || appState.activeTab === "app" || quiet) {
+  // Inspect stays put (the learner is watching live rows): the Trace is rendered silently behind
+  // it and its tab badge pulses. Mission hands over to the Trace it just asked for.
+  if (appState.activeTab === "inspector" || quiet) {
     renderTrace();
     pulseTraceBadge();
   } else switchTab("trace");
@@ -1663,10 +1642,7 @@ function onExternalTraffic(msg) {
   applyLiveState(msg.state);
   afterTraffic({ quiet: true, traces: [msg.trace] });
   canvas.animateTrace(msg.trace, { live: true });
-  if (!(msg.source === "app" && appState.activeTab === "app")) {
-    const label = msg.source === "app" ? "Live App" : "Terminal curl";
-    showToast(`${label} · HTTP ${msg.trace.status} · ${msg.trace.hops.length} hops · ${msg.trace.totalLatencyMs}ms`, { tone: msg.trace.status >= 500 ? "error" : "info" });
-  }
+  showToast(`Terminal curl · HTTP ${msg.trace.status} · ${msg.trace.hops.length} hops · ${msg.trace.totalLatencyMs}ms`, { tone: msg.trace.status >= 500 ? "error" : "info" });
 }
 
 /** SSE `evicted`: the server no longer holds this workspace — push the graph back automatically. */
@@ -1803,7 +1779,7 @@ function bindShellControls() {
   window.addEventListener("keydown", onKeyDown);
 }
 
-const TAB_ORDER = ["mission", "inspector", "trace", "app"];
+const TAB_ORDER = ["mission", "inspector", "trace"];
 const TOOL_KEYS = { v: "select", 1: "select", h: "hand", a: "connect", c: "connect", 5: "connect", f: "frame", r: "frame", t: "text", 8: "text", p: "pen", 7: "pen" };
 
 function onKeyDown(ev) {
@@ -1867,9 +1843,9 @@ function onKeyDown(ev) {
     return;
   }
 
-  // ---- drawer tabs live on Alt+1/2/3/4 and [ ], so a bare 1 is always Excalidraw's Select
+  // ---- drawer tabs live on Alt+1/2/3 and [ ], so a bare 1 is always Excalidraw's Select
   if (ev.altKey) {
-    const m = /^Digit([1234])$/.exec(ev.code || "");
+    const m = /^Digit([123])$/.exec(ev.code || "");
     if (m) {
       ev.preventDefault();
       switchTab(TAB_ORDER[Number(m[1]) - 1]);
